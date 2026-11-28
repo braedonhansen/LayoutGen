@@ -1390,3 +1390,50 @@ greedy); every other sample is a complete placement.
   base model instead of continuing; the classical placer is not reproducible run to run (its tie-breaking
   follows hash order), which is why two one-try columns are shown; cells per set are 10-20.
 - Results: `bench/results/scale_2026_11_28/`.
+
+## The model inside the classical placer (hybrid, run23, 2026-11-28, `run23_2026_11_28.sh`)
+
+Question: does the model add anything on top of the classical rule? `cellgym/llm/hybrid.py`: the rule of
+`classical.Greedy` (smart) makes the shortlist at every step and step05big samples from it at T = 0.7 in
+place of the uniform pick; a shortlist of one is taken without a model call (6 model calls per placement at
+14-24 per side, 12-14 at 32-48 per side and 4 stages, 25 at 64 per side). No training. Control: uniform pick
+through the same code path (it reproduces the classical placer: best of 32 within 0.1 of `classical.py` on
+14-24 per side). 128 placements per cell, all 14,080 complete.
+
+Model trained on <= 32 per side, stack <= 6, 1-4 stages (step05big) -> tested on the run22 probes: 14-24 per
+side and 4 stages inside, 32 per side at the edge, 48 and 64 per side outside. Mean breaks per cell; classical
+columns show the range over the runs made (control and two `classical.py` runs).
+
+| tested on | cells | hybrid 1 / 8 / 32 / 128 | classical 1 / 8 (control) | classical 32 | classical 128 | classical 1,000 | hybrid 128 fewer / same / more than classical 1,000 |
+|---|---|---|---|---|---|---|---|
+| 8 inputs, 14 per side | 20 | 2.60 / 1.25 / 1.00 / 0.95 | 3.15 / 1.75 | 1.10-1.20 | 0.95-1.00 | 0.95 | 0 / 20 / 0 |
+| 10 inputs, 16 per side | 20 | 2.75 / 0.95 / 0.75 / 0.75 | 3.45 / 1.45 | 0.80-0.95 | 0.75 | 0.75 | 0 / 20 / 0 |
+| 12 inputs, 20 per side | 20 | 3.40 / 1.40 / 1.25 / 1.25 | 4.80 / 1.80 | 1.25-1.35 | 1.25-1.35 | 1.25 | 0 / 20 / 0 |
+| 16 inputs, 24 per side | 10 | 4.30 / 1.60 / 1.50 / 1.50 | 4.00 / 2.00 | 1.50-1.80 | 1.50 | 1.50 | 0 / 10 / 0 |
+| 4 stages, 20-21 per side | 10 | 6.00 / 4.10 / 3.40 / 3.00 | 6.80 / 4.60 | 3.50-4.10 | 3.00-3.30 | 2.90 | 0 / 9 / 1 |
+| 16 inputs, 32 per side, stack 6 | 10 | 8.80 / 3.80 / 1.90 / 1.90 | 7.60 / 4.00 | 3.10-3.30 | 2.60-2.70 | 1.90-2.10 | 1 / 8 / 1 |
+| 20 inputs, 48 per side, stack 7 | 10 | 7.20 / 2.60 / 2.10 / 2.10 | 10.50 / 6.90 | 2.70-3.90 | 2.20-2.90 | 1.90-2.00 | 0 / 9 / 1 |
+| 24 inputs, 64 per side, stack 8 | 10 | 20.60 / 8.80 / 5.60 / 3.50 | 26.40 / 13.60 | 8.60-9.10 | 5.80-7.30 | 4.00-4.20 | 5 / 3 / 2 |
+
+- **At equal tries the hybrid is ahead of the classical placer on every set from 8 tries up**, and the margin
+  grows with size: at 32 tries 0.0-0.2 breaks at 14-24 per side, 1.2-1.4 at 32 per side, 0.6-1.8 at 48, 3.0-3.5
+  at 64. This is the first measured regime with the model ahead of the classical method on columns, and it
+  holds outside the training sizes (48 and 64 per side), where the model alone was 2.8-6.8 behind (run22).
+  One placement is level or ahead on 6 of 8 sets, behind at 24 and 32 per side (10 cells each).
+- **About 30 times fewer tries for the same result up to 48 per side.** Hybrid best of 32 equals classical best
+  of 1,000 within 0.05 at 14-24 per side and within the classical run-to-run range at 32 and 48 per side.
+- **It does not go below the classical placer's best of 1,000, except possibly at 64 per side.** Over the 110
+  cells hybrid best of 128 has fewer breaks on 6, the same on 99, more on 5. On the 70 cells at 14-24 per side
+  the two agree on every cell, which is what both being at the optimum would look like (unknown: no exact
+  minimum there). At 64 per side it is 3.50 against 4.00-4.20 (5 fewer / 3 same / 2 more of 10 cells), and
+  still falling from 32 to 128 tries; 10 cells, one model seed.
+- **Wall-clock is level, not better.** 128 hybrid placements for the 110 cells: 33 min on the GPU (0.14 s per
+  placement, GPU memory capped at half the card, 6.9 GB in use on the card in the trial). 1,000 classical
+  tries for the same cells: about 33 min on one CPU core (1-4 s per cell to 24 per side, 12 / 37 / 134 s at
+  32 / 48 / 64). Hybrid best of 32 would be about 8 min; per-set hybrid time was not recorded.
+- Columns over the floor's columns at hybrid best of 128: 1.012-1.029 at 14-24 per side, 1.035 at 4 stages,
+  1.024 / 1.017 / 1.027 at 32 / 48 / 64 per side. 1.9-3.5 breaks above the floor remain at 32-64 per side.
+- Not measured: routing, area and pass rate of these placements; the release model (step05v3s_e2) as the
+  picker; T other than 0.7 and greedy picks; more than 128 hybrid tries (the 64-per-side curve has not
+  flattened); whether the remaining gap to the floor is real; a second seed; more than 10 cells per large set.
+- Results: `bench/results/hybrid_2026_11_28/`.

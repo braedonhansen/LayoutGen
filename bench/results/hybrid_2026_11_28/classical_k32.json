@@ -1,0 +1,144 @@
+{
+ "samples": "out/llm/scale/hybrid/model.jsonl",
+ "k": 32,
+ "rule": "smart",
+ "secs": 0,
+ "sets": {
+  "i8d14": {
+   "cells": 20,
+   "model": 1,
+   "classical": {
+    "32": 1.1,
+    "128": 0.95,
+    "1000": 0.95
+   },
+   "classical_secs": null,
+   "tries_in_secs": null,
+   "model_fewer_same_more": [
+    0,
+    19,
+    1
+   ],
+   "secs_for_max_tries": 1.25
+  },
+  "i10d16": {
+   "cells": 20,
+   "model": 0.75,
+   "classical": {
+    "32": 0.8,
+    "128": 0.75,
+    "1000": 0.75
+   },
+   "classical_secs": null,
+   "tries_in_secs": null,
+   "model_fewer_same_more": [
+    0,
+    20,
+    0
+   ],
+   "secs_for_max_tries": 1.502
+  },
+  "i12d20": {
+   "cells": 20,
+   "model": 1.25,
+   "classical": {
+    "32": 1.25,
+    "128": 1.25,
+    "1000": 1.25
+   },
+   "classical_secs": null,
+   "tries_in_secs": null,
+   "model_fewer_same_more": [
+    0,
+    20,
+    0
+   ],
+   "secs_for_max_tries": 2.355
+  },
+  "i16d24": {
+   "cells": 10,
+   "model": 1.5,
+   "classical": {
+    "32": 1.5,
+    "128": 1.5,
+    "1000": 1.5
+   },
+   "classical_secs": null,
+   "tries_in_secs": null,
+   "model_fewer_same_more": [
+    0,
+    10,
+    0
+   ],
+   "secs_for_max_tries": 3.033
+  },
+  "i16d32": {
+   "cells": 10,
+   "model": 1.9,
+   "classical": {
+    "32": 3.3,
+    "128": 2.7,
+    "1000": 2.1
+   },
+   "classical_secs": null,
+   "tries_in_secs": null,
+   "model_fewer_same_more": [
+    2,
+    8,
+    0
+   ],
+   "secs_for_max_tries": 11.692
+  },
+  "i20d48": {
+   "cells": 10,
+   "model": 2.1,
+   "classical": {
+    "32": 3.2,
+    "128": 2.8,
+    "1000": 1.9
+   },
+   "classical_secs": null,
+   "tries_in_secs": null,
+   "model_fewer_same_more": [
+    0,
+    9,
+    1
+   ],
+   "secs_for_max_tries": 36.946
+  },
+  "i24d64": {
+   "cells": 10,
+   "model": 5.6,
+   "classical": {
+    "32": 8.8,
+    "128": 6.4,
+    "1000": 4.1
+   },
+   "classical_secs": null,
+   "tries_in_secs": null,
+   "model_fewer_same_more": [
+    1,
+    5,
+    4
+   ],
+   "secs_for_max_tries": 133.33
+  },
+  "stage4": {
+   "cells": 10,
+   "model": 3.4,
+   "classical": {
+    "32": 3.6,
+    "128": 3,
+    "1000": 2.9
+   },
+   "classical_secs": null,
+   "tries_in_secs": null,
+   "model_fewer_same_more": [
+    0,
+    7,
+    3
+   ],
+   "secs_for_max_tries": 4.271
+  }
+ }
+}

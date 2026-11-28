@@ -13,10 +13,16 @@ not in this repo.
   cells at 10-32 per side and 3-4 stages, labelled by that placer, `cellgym/llm/bigcorpus.py`) equals the
   placer's best of 1,000 with 32 samples at 14-24 per side (66 of 70 cells), is level with it at equal sample
   count there, and is behind from 32 per side up; it is ahead on 1 of 110 cells and far slower. It is not a
-  release candidate: standard test sets, routing and area were not run on it. Open choices, none started:
-  (a) labels better than the heuristic (the model's own best samples or a search seeded by them, then retrain);
-  (b) use the model inside the heuristic (as the tie-break) instead of against it; (c) stop the scale path and
-  release step05v3s_e2 with the classical placer stated as the stronger column method. Keep CPU jobs at 8 and
+  release candidate: standard test sets, routing and area were not run on it.
+- **Hybrid (run23, `cellgym/llm/hybrid.py`): the classical rule makes the shortlist, step05big picks.** At equal
+  tries it beats the classical placer on every probe set from 8 tries up, also at 48 and 64 per side (outside
+  training); hybrid best of 32 = classical best of 1,000 up to 48 per side. It does not go below classical
+  best of 1,000 (6 fewer / 99 same / 5 more of 110 cells at 128 tries) except perhaps at 64 per side (3.5
+  against 4.0-4.2, 10 cells, still falling). Wall-clock about equal (GPU against one core). Next, in order:
+  (1) route the hybrid placements and measure area and pass rate (nothing at these sizes is routed yet);
+  (2) more cells and more tries at 48-64 per side, where the only sign of going below the heuristic is;
+  (3) retrain on hybrid best-of-128 labels and repeat (labels now better than the heuristic at 32 tries);
+  (4) the release model as the picker on the standard test sets. Keep CPU jobs at 8 and
   cap GPU memory in training (run22 filled the card; the user wants headroom).
 - **Release candidate: `step05v3s_e2`** (state v3, 2 epochs; second seed `step05v3s_e2_s2`). It replaces
   step05v2s: level at best-of-32, better at best-of-8 on the far sets, stage probes with selection measured

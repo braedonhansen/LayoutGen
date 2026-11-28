@@ -106,6 +106,13 @@ What this does not show:
   tries with 32 samples at 14 to 24 per side (66 of 70 cells), is behind it from
   32 per side up, and is ahead on 1 of 110 cells. Its routing and area were
   not measured.
+- Used inside that placer it does help: when the placer's rule makes the
+  shortlist and `step05big` picks from it (`cellgym.llm.hybrid`), 32 tries reach
+  what the placer alone needs about 1,000 tries for, up to 48 devices per side,
+  and at equal tries the hybrid has fewer breaks on every probe set, including
+  sizes it was not trained on. It does not find placements the placer cannot
+  find with 1,000 tries (6 cells better, 5 worse, 99 equal of 110), and total
+  run time is about equal. Placements only; routing and area not measured.
 - A single greedy placement is 2 to 20% larger than the baseline (3 to 5% on
   the 6-to-10-input sets); the result above needs 32 samples (about 10 s per
   cell on an RTX 3090 at 14 to 24 devices per side).

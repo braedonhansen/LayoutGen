@@ -1,0 +1,70 @@
+{
+ "samples": "out/llm/scale/hybrid/model.jsonl",
+ "k": 128,
+ "sets": {
+  "i8d14": {
+   "cells": 20,
+   "placed": 20,
+   "mean_breaks": 0.95,
+   "mean_bound": 0.1,
+   "at_bound": 5,
+   "cols_over_bound_cols": 1.0293
+  },
+  "i10d16": {
+   "cells": 20,
+   "placed": 20,
+   "mean_breaks": 0.75,
+   "mean_bound": 0,
+   "at_bound": 6,
+   "cols_over_bound_cols": 1.0227
+  },
+  "i12d20": {
+   "cells": 20,
+   "placed": 20,
+   "mean_breaks": 1.25,
+   "mean_bound": 0.75,
+   "at_bound": 13,
+   "cols_over_bound_cols": 1.0121
+  },
+  "i16d24": {
+   "cells": 10,
+   "placed": 10,
+   "mean_breaks": 1.5,
+   "mean_bound": 0.4,
+   "at_bound": 1,
+   "cols_over_bound_cols": 1.0223
+  },
+  "i16d32": {
+   "cells": 10,
+   "placed": 10,
+   "mean_breaks": 1.9,
+   "mean_bound": 0.3,
+   "at_bound": 1,
+   "cols_over_bound_cols": 1.0245
+  },
+  "i20d48": {
+   "cells": 10,
+   "placed": 10,
+   "mean_breaks": 2.1,
+   "mean_bound": 0.4,
+   "at_bound": 2,
+   "cols_over_bound_cols": 1.0175
+  },
+  "i24d64": {
+   "cells": 10,
+   "placed": 10,
+   "mean_breaks": 3.5,
+   "mean_bound": 0,
+   "at_bound": 0,
+   "cols_over_bound_cols": 1.0271
+  },
+  "stage4": {
+   "cells": 10,
+   "placed": 10,
+   "mean_breaks": 3,
+   "mean_bound": 1.5,
+   "at_bound": 1,
+   "cols_over_bound_cols": 1.0348
+  }
+ }
+}
