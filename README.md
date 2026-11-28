@@ -112,7 +112,11 @@ What this does not show:
   and at equal tries the hybrid has fewer breaks on every probe set, including
   sizes it was not trained on. It does not find placements the placer cannot
   find with 1,000 tries (6 cells better, 5 worse, 99 equal of 110), and total
-  run time is about equal. Placements only; routing and area not measured.
+  run time is about equal. Up to 24 devices per side every such placement
+  routes and passes the fast checker, and the hybrid's cells are 0.3 to 3%
+  smaller than the placer's at 32 tries. From 32 per side the 8-track cell
+  template, not the placement, decides whether a cell routes (7 to 9 of 10 at
+  32 per side, 0 to 3 at 48, none at 64, for both methods).
 - A single greedy placement is 2 to 20% larger than the baseline (3 to 5% on
   the 6-to-10-input sets); the result above needs 32 samples (about 10 s per
   cell on an RTX 3090 at 14 to 24 devices per side).

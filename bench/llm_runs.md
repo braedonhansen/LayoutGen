@@ -1437,3 +1437,41 @@ columns show the range over the runs made (control and two `classical.py` runs).
   picker; T other than 0.7 and greedy picks; more than 128 hybrid tries (the 64-per-side curve has not
   flattened); whether the remaining gap to the floor is real; a second seed; more than 10 cells per large set.
 - Results: `bench/results/hybrid_2026_11_28/`.
+
+### Routing the hybrid and classical placements (run24, same day, `run24_2026_11_28.sh`, `cellgym/llm/routecmp.py`)
+
+The probes have no Euler area reference, so the sources are compared with each other. Per cell: the
+fewest-column placements among the first N tries (up to 4 distinct), each routed at its smallest-area track
+count and checked with the fast checker; the cell's area is the smallest passing one. Classical placements
+with columns come from the uniform-pick control (`hybrid.py --pick uniform`; 1,000 tries added for all sets
+but 64 per side). Area ratios are per cell against hybrid best of 32, on cells every source routes.
+
+| tested on | cells | cells routed and passing: hybrid 32 / 128, classical 32 / 128 / 1,000 | area um^2, hybrid 32 | area / hybrid 32: hybrid 128, classical 32 / 128 / 1,000 | tracks, hybrid 32 / classical 1,000 | channel density |
+|---|---|---|---|---|---|---|
+| 8 inputs, 14 per side | 20 | 20 / 20, 20 / 20 / 20 | 55.0 | 0.996, 1.014 / 0.992 / 0.990 | 3.9 / 4.15 | 4.8-4.9 |
+| 10 inputs, 16 per side | 20 | 20 / 20, 20 / 20 / 20 | 60.1 | 1.000, 1.011 / 0.999 / 0.999 | 3.9 / 4.2 | 4.9 |
+| 12 inputs, 20 per side | 20 | 20 / 20, 20 / 20 / 20 | 94.4 | 1.000, 1.003 / 0.997 / 0.997 | 4.65 / 5.05 | 6.0-6.1 |
+| 16 inputs, 24 per side | 10 | 10 / 10, 10 / 10 / 10 | 111.5 | 1.000, 1.009 / 1.001 / 1.001 | 4.7 / 4.8 | 6.1-6.2 |
+| 4 stages, 20-21 per side | 10 | 10 / 10, 10 / 10 / 10 | 82.4 | 0.999, 1.026 / 1.012 / 1.000 | 4.7 / 5.3 | 5.9-6.5 |
+| 16 inputs, 32 per side, stack 6 | 10 | 7 / 9, 9 / 9 / 9 | 172.4 (7 cells) | 0.994, 1.030 / 1.011 / 0.998 | 7.1 / 7.0 | 8.8-9.5 |
+| 20 inputs, 48 per side, stack 7 | 10 | 0 / 0, 1 / 3 / 3 | - | - | - | 13.1-13.5 |
+| 24 inputs, 64 per side, stack 8 | 10 | 0 / 0, 0 / 0 / not run | - | - | - | 17.2-17.3 |
+
+- **Up to 24 per side and at 4 stages every cell routes and passes for every source** (80 cells), so the break
+  counts of run23 are counts of real layouts there.
+- **Fewer breaks become smaller area, by a little.** Hybrid best of 32 is 0.3-3.0% smaller than classical best
+  of 32 on every set; against classical best of 1,000 it is level (0.990-1.001), as the break counts said.
+  At 14 per side classical 1,000 is 1.0% smaller at the same column count (more distinct fewest-column
+  candidates to route).
+- **From 32 per side the router is the limit, not the placer.** The template allows at most 8 channel tracks
+  (`template.MAX_CHANNEL_TRACKS`). Mean channel density of the fewest-column placements is 9 at 32 per side
+  (7-9 of 10 cells route), 13 at 48 (0-3 of 10) and 17 at 64 (none). Neither placer looks at density.
+  The hybrid's possible gain at 64 per side cannot be turned into a layout with this template.
+- At 48 per side the classical placer routes 1-3 cells and the hybrid none; at 32 per side hybrid 32 routes 7
+  and the others 9. Small counts, but the hybrid is not better on routability and may be worse.
+- Consequence: the earlier "area is a column-count problem, there is no track lever" holds to about 24 per
+  side. Past that, channel density decides whether a cell exists at all, and no cheap rule for it is in the
+  repo. That is where a learned or searched choice has something to win that the classical placer does not
+  already have: lowest density among (near-)fewest-column placements.
+- Not measured: KLayout / Magic / Netgen on any of these (fast checker only); selecting by density; a taller
+  template; whether single-row cells of 48-64 per side with stacks of 7-8 are worth routing at all.

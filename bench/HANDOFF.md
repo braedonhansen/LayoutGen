@@ -18,11 +18,16 @@ not in this repo.
   tries it beats the classical placer on every probe set from 8 tries up, also at 48 and 64 per side (outside
   training); hybrid best of 32 = classical best of 1,000 up to 48 per side. It does not go below classical
   best of 1,000 (6 fewer / 99 same / 5 more of 110 cells at 128 tries) except perhaps at 64 per side (3.5
-  against 4.0-4.2, 10 cells, still falling). Wall-clock about equal (GPU against one core). Next, in order:
-  (1) route the hybrid placements and measure area and pass rate (nothing at these sizes is routed yet);
-  (2) more cells and more tries at 48-64 per side, where the only sign of going below the heuristic is;
-  (3) retrain on hybrid best-of-128 labels and repeat (labels now better than the heuristic at 32 tries);
-  (4) the release model as the picker on the standard test sets. Keep CPU jobs at 8 and
+  against 4.0-4.2, 10 cells, still falling). Wall-clock about equal (GPU against one core).
+- **Routed (run24, `cellgym/llm/routecmp.py`).** To 24 per side and 4 stages all 80 cells route and pass for both
+  methods; hybrid 32 is 0.3-3% smaller in area than classical 32 and level with classical 1,000. From 32 per
+  side the 8-track template is the limit: channel density 9 / 13 / 17 at 32 / 48 / 64 per side, 7-9 / 0-3 / 0 of
+  10 cells route, and the hybrid is no better on routability. Next, in order: (1) density-aware selection:
+  among fewest- and near-fewest-column placements pick the lowest `congest.density`, measure cells routed and
+  area at 32-48 per side for both methods; (2) if that helps, make density part of the hybrid's pick (shortlist
+  by rule, score by model, break ties by density) or of the labels; (3) decide whether to raise
+  `MAX_CHANNEL_TRACKS` (needs DRC ground truth on the taller template); (4) the release model as the picker on
+  the standard test sets; (5) ground-truth audit of the routed probe layouts. Keep CPU jobs at 8 and
   cap GPU memory in training (run22 filled the card; the user wants headroom).
 - **Release candidate: `step05v3s_e2`** (state v3, 2 epochs; second seed `step05v3s_e2_s2`). It replaces
   step05v2s: level at best-of-32, better at best-of-8 on the far sets, stage probes with selection measured
