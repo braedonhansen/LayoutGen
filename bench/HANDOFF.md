@@ -5,7 +5,7 @@ the machine it was written on. Full results and reasoning: [`llm_runs.md`](llm_r
 six sections first). The project plan and open-item list live in the private notebook doc on claude.ai,
 not in this repo.
 
-## Where the work stands (updated 2026-11-28, 03:00, fifth local 3090 session)
+## Where the work stands (updated 2026-11-29, end of the fifth local 3090 session)
 
 - **Scale path (2026-11-27/28, `llm_runs.md` last three sections).** A search-free randomised greedy placer
   (`cellgym/llm/classical.py`) matches or beats the release model on columns on every set and keeps working to
@@ -113,10 +113,35 @@ tar xzf bench/results/results_run10_b.tgz -C out/llm/run10/b   # rl6
 tar xzf bench/results/results_run10_c.tgz -C out/llm/run10/c   # rl7
 tar xzf bench/results/local_state_2026_11_24.tgz               # out/arearef, out/tradeoff, out/probe
 tar xzf bench/results/eval_sets_2026_11_24.tgz                 # out/ood6..10, oodstack5/6, ooddev10..12, adder
+tar xzf bench/results/scale_state_2026_11_29.tgz               # out/probe2, run22-24 samples, tables and logs
+mkdir -p out/synthbig && xz -dc bench/results/synthbig_plans_2026_11_27.jsonl.xz > out/synthbig/plans.jsonl
 ```
 
 The last bundle holds the unseen-axis test sets as built (each `out/<set>_build.txt` records the
 generator parameters). `cellgym/llm/infer.py` `SETS` maps set names to these directories.
+
+### Switching machines (written 2026-11-29)
+
+The two bundles added on 2026-11-29 hold everything from the scale work that cannot be rebuilt byte for byte:
+the `out/probe2` cells, the large-cell corpus `out/synthbig/plans.jsonl` (its labels come from the classical
+placer, whose tie-breaking follows hash order, so a rebuild gives different labels), and the sample files
+behind the run22-24 tables (`out/llm/scale/step05big/{t0,k32}.jsonl`, `out/llm/scale/hybrid/{model,uniform}.jsonl`).
+Not bundled: `out/llm/scale/hybrid/uniform1000.jsonl` (100 MB; `run24_2026_11_28.sh` rebuilds it in 8 min,
+not identical) and `out/llm/data_big` (rebuilt from the corpora by the `cellgym.llm.build` line of run22).
+
+**Model weights are not in the repo and exist only on the 3090 PC** (958 MB each, `model.safetensors`
+sha256 prefix): `out/llm/step05v3s_e2` (release candidate, 1a79ed9fb388b603), `out/llm/step05v3s_e2_s2`
+(3a42bb564c936cd0), `out/llm/step05big` (e0d475ba6a1365c4). On another machine either copy those three
+`model/` directories over, or retrain:
+
+- `step05v3s_e2`: `bash cellgym/llm/reproduce.sh` (6 h 45 min on the 3090 from a clean clone; results within
+  0.004 on single-stage sets, not the same weights).
+- `step05big`: restore `out/synthbig/plans.jsonl` as above, then `bash cellgym/llm/run22_2026_11_27.sh`
+  (it skips the corpus step when the file exists; training 4 h 33 min; it filled the 24 GB card, lower
+  `--micro-tokens` first). Then `run23` and `run24` for the hybrid and routing tables.
+
+Every run22-24 table can be re-derived from the bundled sample files without any weights
+(`cellgym.llm.classical`, `cellgym.llm.bound`, `cellgym.llm.routecmp`); only new sampling needs a model.
 
 Rebuild the rest (all free, deterministic):
 
