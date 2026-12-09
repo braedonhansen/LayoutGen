@@ -68,7 +68,9 @@ class LM:
         self.tok = AutoTokenizer.from_pretrained(path)
         self.tok.padding_side = "left"
         self.pad = self.tok.pad_token_id if self.tok.pad_token_id is not None else self.tok.eos_token_id
-        self.model = AutoModelForCausalLM.from_pretrained(path, torch_dtype=torch.bfloat16).cuda().eval()
+        from cellgym.llm.train import pick_device
+        self.dev = pick_device()
+        self.model = AutoModelForCausalLM.from_pretrained(path, torch_dtype=torch.bfloat16).to(self.dev).eval()
         self.batch = batch
         self._enc = {}
 
@@ -105,7 +107,7 @@ class LM:
                 return list(node.keys()) or [eos]
             kw["prefix_allowed_tokens_fn"] = fn
         with torch.no_grad():
-            out = self.model.generate(input_ids=x.cuda(), attention_mask=att.cuda(), **kw)
+            out = self.model.generate(input_ids=x.to(self.dev), attention_mask=att.to(self.dev), **kw)
         return [self.tok.decode([t for t in o[L:].tolist() if t not in (self.pad, self.tok.eos_token_id)])
                 for o in out]
 

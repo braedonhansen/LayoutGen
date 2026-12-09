@@ -68,8 +68,21 @@ def collate(ex, ids, pad, dev):
     return x.to(dev), att.to(dev), tgt.to(dev)
 
 
+def pick_device():
+    """CELLGYM_DEVICE (cuda / mps / cpu) if set, else CUDA if present, else Apple-silicon GPU (MPS), else CPU."""
+    import os
+    forced = os.environ.get("CELLGYM_DEVICE")
+    if forced:
+        return forced
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 def loss_fn(model, x, att, tgt):
-    with torch.autocast("cuda", dtype=torch.bfloat16):
+    with torch.autocast(x.device.type, dtype=torch.bfloat16):
         h = model.model(input_ids=x, attention_mask=att).last_hidden_state
         m = tgt != -100
         logits = model.lm_head(h[m]).float()
@@ -96,7 +109,8 @@ def main(argv=None) -> int:
 
     torch.manual_seed(a.seed)
     rng = random.Random(a.seed)
-    dev = "cuda"
+    dev = pick_device()
+    print(f"device: {dev}", flush=True)
     tok = AutoTokenizer.from_pretrained(a.model)
     pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
     if a.scratch:
@@ -117,7 +131,7 @@ def main(argv=None) -> int:
     accum = max(1, a.tokens_per_step // a.micro_tokens)
     n_micro = len(batches(tr, a.micro_tokens, random.Random(0)))
     total = max(1, int(n_micro * a.epochs) // accum)
-    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, betas=(0.9, 0.95), weight_decay=0.0, fused=True)
+    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, betas=(0.9, 0.95), weight_decay=0.0, fused=dev == "cuda")
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / a.warmup) * (
         0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(1.0, s / total)))))
     out = Path(a.out)

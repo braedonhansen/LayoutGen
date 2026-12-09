@@ -108,3 +108,62 @@ Do not edit a `run*.sh` while it is running: bash reads the file as it goes and 
 
 2026-11-26 timings (3090): 1 epoch on `data_v3s` 107 min, 2 epochs 205 min; `regret` on 5,000 cells ~8-12 min
 (CPU); run12 on one model 95 min. State-v3 models: prefix every command with `CELLGYM_STATE=v3`.
+
+# Running on a Mac (Apple silicon, 2026-12-08)
+
+Machine: Apple M6, 12-core GPU, 32 GB unified memory, macOS. Training and inference run on the
+Apple GPU through PyTorch's MPS backend, with the same code as the 3090.
+
+## Device selection
+
+`cellgym/llm/train.py` (`pick_device`) and `cellgym/llm/infer.py` pick the device themselves: CUDA if
+present, else MPS, else CPU. Set `CELLGYM_DEVICE=cuda|mps|cpu` to force one. bf16 autocast follows the
+device; fused AdamW is used on CUDA only. Nothing to change when switching machines.
+
+Weights move freely between the two: a model trained on the 3090 loads on the Mac and the reverse
+(bf16 safetensors). Copy `out/llm/<name>/` across. The same seed does not give bit-identical weights on
+the two backends (different kernels), so treat cross-machine runs like a second seed.
+
+Still CUDA-only: `cellgym/llm/rl.py` (step-policy RL). `cellgym/synth/*` and `cellgym/rl/grpo.py` fall back
+to CPU, not MPS, on a Mac.
+
+## Setup (no sudo, no Homebrew)
+
+```bash
+# uv from its GitHub release (aarch64-apple-darwin), placed in ~/.local/bin
+uv venv --python 3.12 .venv            # in the repo; .venv is git-ignored
+uv pip install -p .venv/bin/python torch "transformers>=4.46,<5" accelerate numpy pytest safetensors
+export PYTHONPATH=.                    # and CELLGYM_STATE=v3 for v3 models
+.venv/bin/python -m cellgym.netlists.generate --out out/cells
+.venv/bin/python -m cellgym.baselines.euler --out out/plans
+.venv/bin/python -m pytest tests -q    # 75 s
+```
+
+Installed: torch 2.15.0, transformers 4.57.6. The default macOS wheel includes MPS; no index URL needed.
+Loading a Qwen tokenizer prints an "incorrect regex pattern ... fix_mistral_regex" warning in this
+transformers version; it is a false alarm for Qwen (outputs match the 3090).
+
+## What runs here
+
+| Work | Mac? | Notes |
+|---|---|---|
+| Netlists, DSL, renderer, fast checker, baselines, tests | yes | 313 passed, 18 skipped (below) |
+| Qwen2.5-0.5B SL (`cellgym.llm.train`) | runs, not usable yet | out of memory, very slow; see Training speed |
+| Sampling / scoring (`cellgym.llm.infer`, `score`) | yes, MPS | `step05v3s_e2` loads in ~5 s |
+| Step-policy RL (`cellgym.llm.rl`) | no | CUDA-only for now |
+| Ground truth (KLayout + Magic + Netgen) | no | stays on the 3090 PC's WSL `Ubuntu-22.04` |
+
+Test skips on the Mac (none are device-related): KLayout / Magic / Netgen / sky130A PDK and the
+sky130_fd_sc_hd liberty are not installed; `out/synth5` and `out/synth4` are not built here (build synth5 as in
+"Rebuilding `out/`" above to clear those); one sweep needs `--runslow`.
+
+## Training speed
+
+Not working yet. First test (2026-12-08): fine-tune from `step05big` on 6,000 rows of the `synthbig` step data,
+`--micro-tokens 4096 --tokens-per-step 65536` (run22's settings, 23 steps planned). It ran 54 min without reaching
+the first log line (step 20) and then failed with `torch.OutOfMemoryError: MPS ... Insufficient Memory`. For
+reference the 3090 does this setup at 4.27 s/step (step05big). So on this Mac it is at least ~30x slower than
+the 3090 and runs out of memory; it is not usable for real training until that is fixed.
+
+Untried: smaller `--micro-tokens` (e.g. 1024), `--grad-ckpt`, `PYTORCH_MPS_HIGH_WATERMARK_RATIO`, timing a
+single micro-batch to find where the time goes, and whether variable batch shapes make MPS memory grow.
