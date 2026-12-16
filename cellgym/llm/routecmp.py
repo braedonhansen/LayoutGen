@@ -1,13 +1,14 @@
 """Route the fewest-column placements of several sample files and compare absolute area per cell.
 
-    python -m cellgym.llm.routecmp --src hybrid32=FILE.jsonl:32 classical1000=FILE2.jsonl:1000 ...
+    python -m cellgym.llm.routecmp --src hybrid32=FILE.jsonl:32 classical1000=FILE2.jsonl:1000:dens+1 ...
         --extra name=dir:part ... [--max-routed 4] [--jobs 8] [--out FILE.json]
 
 For sets with no Euler area reference (the large probes) cellgym.llm.score has nothing to divide by; this
 compares sources with each other instead. Per source and cell: among the first K samples (the `:K` suffix, 0 =
 all) the finished placements with the fewest columns, up to --max-routed distinct ones in file order, each
 routed at its smallest-area track count (baselines.common.route_min_area) and checked with the fast checker
-(bench.evaluate). A cell passes if one of them passes; its area is the smallest passing one.
+(bench.evaluate). A third suffix picks the candidates instead: `:dens` orders the fewest-column placements
+by channel density (lowest first), `:dens+S` also admits placements with up to S more breaks. A cell passes if one of them passes; its area is the smallest passing one.
 
 Per set: cells passing per source, mean columns, mean channel density of the routed candidates
 (cellgym.llm.congest.density; the template allows at most 8 channel tracks), and on the cells that pass in every source the mean area
@@ -21,13 +22,12 @@ import argparse
 import json
 import sys
 import time
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict  # noqa: F401
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from statistics import mean
 
 from cellgym.llm.infer import load_sets
-from cellgym.llm.score import fewest_column_rows
 
 _CELLS = {}
 
@@ -54,9 +54,28 @@ def _one(job):
     return src, s, c, "pass", ev.width_nm * ev.height_nm / 1e6, rt.tracks, time.time() - t0
 
 
+def candidates(rows, mode, max_routed, density):
+    """{(set, cell): [placements to route]}. mode "fewcol": the fewest-column placements in file order.
+    "dens" / "dens+S": the placements with at most S breaks more than the fewest (2 columns each), ordered
+    by (channel density, columns). Distinct placements only, at most max_routed."""
+    slack = int(mode.split("+")[1]) if "+" in mode else 0
+    by = defaultdict(dict)
+    for r in rows:
+        if r.get("status") == "done" and r.get("cols"):
+            by[(r["set"], r["cell"])].setdefault(json.dumps(r["cols"]), r["cols"])
+    out = {}
+    for key, d in by.items():
+        n = min(map(len, d.values()))
+        pool = [c for c in d.values() if len(c) <= n + (2 * slack if mode.startswith("dens") else 0)]
+        if mode.startswith("dens"):
+            pool.sort(key=lambda c: (density(c), len(c)))
+        out[key] = pool[:max_routed]
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", nargs="+", required=True, help="name=file.jsonl[:K]")
+    ap.add_argument("--src", nargs="+", required=True, help="name=file.jsonl[:K[:fewcol|dens|dens+S]]")
     ap.add_argument("--extra", nargs="*", default=[])
     ap.add_argument("--max-routed", type=int, default=4)
     ap.add_argument("--jobs", type=int, default=8)
@@ -65,21 +84,22 @@ def main(argv=None) -> int:
     extra = [tuple(x.split("=", 1)) for x in a.extra]
     sets = load_sets([n for n, _ in extra], extra)
     from cellgym.llm.congest import density
-    names, jobs, ncol, dens = [], [], defaultdict(dict), defaultdict(list)
+    names, jobs, ncol, dens, cache = [], [], defaultdict(dict), defaultdict(list), {}
     for spec in a.src:
         name, rest = spec.split("=", 1)
-        path, _, k = rest.rpartition(":") if rest.rsplit(":", 1)[-1].isdigit() else (rest, "", "0")
+        parts = rest.split(":")
+        mode = parts.pop() if not parts[-1].isdigit() and len(parts) > 1 and parts[-2].isdigit() else "fewcol"
+        k = int(parts.pop()) if parts[-1].isdigit() else 0
+        path = ":".join(parts)
         names.append(name)
-        rows = [json.loads(l) for l in Path(path).read_text().splitlines()]
-        rows = [r for r in rows if r["set"] in sets and (int(k) == 0 or r.get("sample", 0) < int(k))]
-        seen = Counter()
-        for r in fewest_column_rows(rows):
-            key = (r["set"], r["cell"])
-            if r.get("status") == "done" and seen[key] < a.max_routed:
-                seen[key] += 1
-                ncol[name][key] = len(r["cols"])
-                dens[(r["set"], name)].append(density(r["cols"]))
-                jobs.append((name, r["set"], r["cell"], r["cols"]))
+        if path not in cache:
+            cache[path] = [json.loads(l) for l in Path(path).read_text().splitlines()]
+        rows = [r for r in cache[path] if r["set"] in sets and (k == 0 or r.get("sample", 0) < k)]
+        for key, cand in candidates(rows, mode, a.max_routed, density).items():
+            ncol[name][key] = min(len(c) for c in cand)
+            for cols in cand:
+                dens[(key[0], name)].append(density(cols))
+                jobs.append((name, key[0], key[1], cols))
     jobs.sort(key=lambda j: -len(j[3]))         # longest first
     res = defaultdict(lambda: defaultdict(list))
     stages = defaultdict(Counter)

@@ -1475,3 +1475,31 @@ but 64 per side). Area ratios are per cell against hybrid best of 32, on cells e
   already have: lowest density among (near-)fewest-column placements.
 - Not measured: KLayout / Magic / Netgen on any of these (fast checker only); selecting by density; a taller
   template; whether single-row cells of 48-64 per side with stacks of 7-8 are worth routing at all.
+
+## Selecting routed candidates by channel density (2026-12-15, `routecmp.py --src name=file:K:dens+S`)
+
+Question (HANDOFF next step 1): from 32 per side the 8-track template decides whether a cell routes; does
+choosing which placements to route by `congest.density` help? No new placements: the run23 / run24 pools
+(hybrid 128 tries, classical 1,000 tries). Candidates per cell, 4 routed: `fewcol` = fewest columns in file
+order (run24); `dens` = fewest columns, lowest density first; `dens+1` / `dens+2` = up to 1 / 2 more breaks
+allowed, lowest density first. Fast checker.
+
+| tested on | cells | source | cells routed: fewcol / dens / dens+1 / dens+2 | mean density of candidates | area against hybrid fewcol (cells all route) |
+|---|---|---|---|---|---|
+| 16 inputs, 24 per side | 10 | hybrid 128 | 10 / 10 / 10 / 10 | 6.1 / 5.6 / 5.2 / 5.2 | 1.000 / 0.993 / 0.999 / 0.999 |
+| | | classical 1,000 | 10 / 10 / 10 / 10 | 6.2 / 5.5 / 5.0 / 4.9 | 1.001 / 0.995 / 0.998 / 1.012 |
+| 4 stages, 20-21 per side | 10 | hybrid 128 | 10 / 10 / 10 / 10 | 6.0 / 5.6 / 5.2 / 5.1 | 1.000 / 0.991 / 0.989 / 0.989 |
+| | | classical 1,000 | 10 / 10 / 10 / 10 | 6.5 / 5.7 / 5.0 / 4.9 | 1.001 / 0.985 / 0.990 / 0.991 |
+| 16 inputs, 32 per side | 10 | hybrid 128 | 9 / 9 / 9 / 10 | 9.2 / 9.0 / 7.8 / 7.5 | 1.000 / 1.000 / 0.993 / 0.993 (8 cells) |
+| | | classical 1,000 | 9 / 9 / 10 / 10 | 9.2 / 8.8 / 7.7 / 7.3 | 0.998 / 0.992 / 0.999 / 1.001 |
+| 20 inputs, 48 per side | 10 | hybrid 128 | 0 / 0 / 2 / 2 | 13.4 / 13.1 / 12.3 / 12.2 | - |
+| | | classical 1,000 | 3 / 3 / 3 / 3 | 13.2 / 13.2 / 11.9 / 11.7 | - |
+
+- **A small, free gain, not a fix.** Ordering the fewest-column candidates by density costs nothing and gives
+  0.5-1.5% smaller area where everything routes (fewer tracks), and with one or two extra breaks allowed all
+  10 cells route at 32 per side (from 9). At 48 per side it moves density from 13 to 12 and 0-3 cells route:
+  the pools were not generated with density in mind, so there is little low-density material to select.
+- Routing 48 per side and up needs density as an objective of the placement itself (or a taller template),
+  not a selection step. Not done.
+- Adopted from here on: fewest breaks first, lowest density as the tie-break (labels of `hybriddata.py
+  --relabel`).
