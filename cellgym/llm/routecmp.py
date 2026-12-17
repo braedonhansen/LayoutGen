@@ -32,9 +32,19 @@ from cellgym.llm.infer import load_sets
 _CELLS = {}
 
 
-def _init(sets):
-    global _CELLS
-    _CELLS = sets
+_TMAX = 0
+
+
+def _init(sets, max_tracks=0):
+    """max_tracks > 0 lifts the template's channel-track limit for this process (an experiment: the taller
+    template has no ground-truth DRC behind it)."""
+    global _CELLS, _TMAX
+    _CELLS, _TMAX = sets, max_tracks
+    if max_tracks:
+        import cellgym.baselines.common as C
+        import cellgym.dsl.plan as P
+        import cellgym.dsl.template as T
+        T.MAX_CHANNEL_TRACKS = P.MAX_CHANNEL_TRACKS = C.MAX_CHANNEL_TRACKS = max_tracks
 
 
 def _one(job):
@@ -43,7 +53,8 @@ def _one(job):
     from cellgym.bench.evaluate import evaluate
     nl, t0 = _CELLS[s][0][c], time.time()
     try:
-        rt = C.route_min_area([[tuple(x) for x in cols]], nl)
+        rt = (C.route_min_area([[tuple(x) for x in cols]], nl, t_max=_TMAX) if _TMAX
+              else C.route_min_area([[tuple(x) for x in cols]], nl))
         ev = evaluate(rt.text, nl)
     except C.BaselineError as e:
         return src, s, c, "route:" + e.reason, None, None, time.time() - t0
@@ -78,6 +89,7 @@ def main(argv=None) -> int:
     ap.add_argument("--src", nargs="+", required=True, help="name=file.jsonl[:K[:fewcol|dens|dens+S]]")
     ap.add_argument("--extra", nargs="*", default=[])
     ap.add_argument("--max-routed", type=int, default=4)
+    ap.add_argument("--max-tracks", type=int, default=0, help="experiment: allow up to N channel tracks (template limit 8)")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args(argv)
@@ -104,7 +116,7 @@ def main(argv=None) -> int:
     res = defaultdict(lambda: defaultdict(list))
     stages = defaultdict(Counter)
     secs = defaultdict(list)
-    with ProcessPoolExecutor(a.jobs, initializer=_init, initargs=(sets,)) as ex:
+    with ProcessPoolExecutor(a.jobs, initializer=_init, initargs=(sets, a.max_tracks)) as ex:
         for i, (src, s, c, st, area, trk, dt) in enumerate(ex.map(_one, jobs)):
             stages[(s, src)][st] += 1
             secs[s].append(dt)
