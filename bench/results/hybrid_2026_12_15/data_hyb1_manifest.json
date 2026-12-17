@@ -1,0 +1,21 @@
+{
+ "plans": [
+  "out/synthbig/plans.jsonl"
+ ],
+ "cells": 8000,
+ "relabel": 0,
+ "keep": 4,
+ "rename": 0.9,
+ "state": "v3",
+ "counts": {
+  "train": 81072,
+  "val": 4295
+ },
+ "stats": {
+  "decisions": 85367,
+  "steps": 636960,
+  "placements": 15787
+ },
+ "decisions_per_placement": 5.41,
+ "seconds": 13.1
+}

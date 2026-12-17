@@ -1,0 +1,11 @@
+| set | cells with a placement | best of 1 | model calls per sample |
+|---|---|---|---|
+| i8d14 | 20 / 20 | 2.25 | 6 |
+| i10d16 | 20 / 20 | 1.75 | 6 |
+| i12d20 | 20 / 20 | 2.95 | 6 |
+| i16d24 | 10 / 10 | 1.90 | 5 |
+| i16d32 | 10 / 10 | 7.80 | 12 |
+| i20d48 | 10 / 10 | 4.90 | 10 |
+| i24d64 | 10 / 10 | 21.60 | 27 |
+| stage4 | 10 / 10 | 6.20 | 13 |
+done in 82s -> out/llm/scale/hybrid/pick1_t0.jsonl

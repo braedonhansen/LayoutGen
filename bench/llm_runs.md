@@ -1503,3 +1503,99 @@ allowed, lowest density first. Fast checker.
   not a selection step. Not done.
 - Adopted from here on: fewest breaks first, lowest density as the tie-break (labels of `hybriddata.py
   --relabel`).
+
+## A model trained only for the picker role (pick1, pick2, run25, 2026-12-15/16, `run25_2026_12_15.sh`)
+
+Question (the user's): in the hybrid the model is asked only where the rule leaves a choice; does training it
+on exactly those steps help? `cellgym/llm/hybriddata.py` replays labelled placements through `fmt.Placer` and
+`hybrid.Guide` and keeps a step only if the shortlist there has two or more columns: 5.4 of 40 steps per
+placement (13%). Both models continue step05big, lr 5e-5, seed 1, micro-tokens 2048 (14.4 GB on the card).
+
+- **pick1**: the existing synthbig labels (classical best of 1,000, up to 2 per cell), decision steps only.
+  81,072 train examples, 2 epochs, 70 min (the full-step run22 was 1.27 M examples, 4 h 33 min). Val loss
+  0.201 -> 0.183.
+- **pick2**: relabelled (`--relabel 500 --keep 4`): 500 classical tries per cell, up to 4 distinct
+  fewest-break placements, lowest channel density first (19.6 winners per cell on average to choose from).
+  150,672 train examples, 1 epoch, 65 min. Val loss 0.202 -> 0.180.
+
+Trained on <= 32 per side, 1-4 stages -> tested in the hybrid on the run22 probes. Mean breaks per cell;
+step05big | pick1 | pick2 as the picker:
+
+| tested on | cells | one greedy pass | best of 8, T = 0.3 | best of 8, T = 0.7 | best of 32, T = 0.7 | classical 1,000 |
+|---|---|---|---|---|---|---|
+| 8 inputs, 14 per side | 20 | 2.25 \| 2.25 \| 2.20 | 1.30 \| 1.10 \| 1.15 | 1.25 \| 1.15 \| 1.10 | 1.00 \| 0.95 \| 1.00 | 0.95 |
+| 10 inputs, 16 per side | 20 | 2.90 \| 1.75 \| 1.50 | 0.90 \| 0.85 \| 0.85 | 0.95 \| 0.80 \| 0.80 | 0.75 \| 0.75 \| 0.75 | 0.75 |
+| 12 inputs, 20 per side | 20 | 3.00 \| 2.95 \| 2.25 | 1.40 \| 1.55 \| 1.45 | 1.40 \| 1.45 \| 1.40 | 1.25 \| 1.30 \| 1.30 | 1.25 |
+| 16 inputs, 24 per side | 10 | 2.20 \| 1.90 \| 2.20 | 1.70 \| 1.60 \| 1.60 | 1.60 \| 1.50 \| 1.60 | 1.50 \| 1.50 \| 1.60 | 1.50 |
+| 4 stages, 20-21 per side | 10 | 5.30 \| 6.20 \| 5.70 | 3.80 \| 3.60 \| 3.60 | 4.10 \| 3.80 \| 3.50 | 3.40 \| 3.10 \| 3.10 | 2.90 |
+| 16 inputs, 32 per side | 10 | 9.00 \| 7.80 \| 5.70 | 3.10 \| 3.90 \| 4.20 | 3.80 \| 2.70 \| 3.20 | 1.90 \| 2.00 \| 2.40 | 1.9-2.1 |
+| 20 inputs, 48 per side | 10 | 8.10 \| 4.90 \| 6.30 | 3.00 \| 2.80 \| 3.40 | 2.60 \| 3.40 \| 2.80 | 2.10 \| 2.20 \| 2.20 | 1.9-2.0 |
+| 24 inputs, 64 per side | 10 | 23.00 \| 21.60 \| 22.60 | 11.70 \| 8.10 \| 8.30 | 8.80 \| 8.40 \| 9.80 | 5.60 \| 5.40 \| 5.60 | 4.0-4.2 |
+
+- **Training only the decision steps is 4-16 times cheaper and gives a picker that is as good, not better.**
+  One greedy pass improves on 5-6 of 8 sets (pick2: 0.0-1.4 breaks at 14-24 per side, 3.3 at 32 per side) and
+  gets worse on 4 stages; best of 8 moves by -0.4..+1.1 either way; best of 32 is unchanged (within 0.1 up to
+  24 per side). With 10-20 cells per set and one seed none of these differences is established.
+- **One pass stays far from the best**: 1.5-2.25 breaks against 0.75-1.5 at 14-24 per side for every picker.
+  The decision labels are "what one good random placement happened to do", and val loss stops at 0.18: most
+  of what is left is label noise, not model capacity.
+- **Density labels did not move density.** Mean channel density of pick2's samples is 4.80 / 4.93 / 6.09 /
+  6.09 at 14-24 per side against 4.79 / 4.97 / 6.18 / 6.14 for step05big, and 9.35 against 9.44 at 32 per
+  side. Preferring low-density winners among 4 kept labels is too weak a signal.
+- Not measured: either picker on the standard test sets; routing of their placements; a second seed; pick1's
+  recipe from the base model instead of from step05big (whether the full-step pre-training is needed at all).
+
+## Nested rollout search on the classical rule, with breaks and with density as the objective (2026-12-16, `cellgym/llm/nested.py`)
+
+Not discussed beforehand; tried because pick1 pointed at label quality. No model. Where the rule leaves a
+choice, every option is completed twice at random under the same rule, the best complete placement seen so
+far is remembered and its move followed (level-1 nested Monte-Carlo search). Same shortlist as the classical
+placer and the hybrid, so it shows what the tries are worth when spent as lookahead.
+
+Mean breaks, with completions spent (4 passes); classical flat sampling at 128 / 1,000 tries for comparison:
+
+| tested on | cells | nested, pass 1 | nested, pass 4 | classical 128 | classical 1,000 | hybrid 128 (step05big) | s per cell (4 passes) |
+|---|---|---|---|---|---|---|---|
+| 8 inputs, 14 per side | 20 | 1.00 (80) | 0.95 (317) | 0.95-1.00 | 0.95 | 0.95 | 0.3 |
+| 10 inputs, 16 per side | 20 | 0.80 (138) | 0.75 (542) | 0.75 | 0.75 | 0.75 | 0.7 |
+| 12 inputs, 20 per side | 20 | 1.40 (43) | 1.25 (156) | 1.25-1.35 | 1.25 | 1.25 | 0.2 |
+| 16 inputs, 24 per side | 10 | 1.70 (51) | 1.50 (198) | 1.50 | 1.50 | 1.50 | 0.2 |
+| 4 stages, 20-21 per side | 10 | 3.50 (105) | 3.10 (402) | 3.00-3.30 | 2.90 | 3.00 | 0.9 |
+| 16 inputs, 32 per side | 10 | 2.20 (136) | 2.20 (535) | 2.60-2.70 | 1.90-2.10 | 1.90 | 3.8 |
+| 20 inputs, 48 per side | 10 | 2.80 (71) | 2.20 (391) | 2.20-2.90 | 1.90-2.00 | 2.10 | 5.1 |
+| 24 inputs, 64 per side | 10 | 3.00 (1,197) | 3.00 (4,640) | 5.80-7.30 | 4.00-4.20 | 3.50 | 567 |
+
+- **Four different methods stop at the same break counts up to 48 per side** (flat sampling, the hybrid,
+  nested search, and 10 more seconds of flat sampling in the earlier run): 0.95 / 0.75 / 1.25 / 1.50 at 14-24
+  per side, about 2 at 32-48. That is the best evidence so far that these are the minima the rule can reach,
+  and probably the true minima at 14-24 per side. Nothing is left to win on columns there.
+- **Only 64 per side has room**: nested search reaches 3.00 in one pass (1,197 completions, about the time of
+  1,000 flat tries) against 4.0-4.2 flat and 3.5 for the hybrid at 128.
+
+With `--objective dens:8` the search first brings `congest.density` to the template's 8 tracks, then breaks.
+Routed with `routecmp` (4 candidates, fast checker):
+
+| tested on | cells | breaks / density, breaks objective | breaks / density, density objective | cells routed: breaks obj. / density obj. / hybrid 128 dens+2 |
+|---|---|---|---|---|
+| 16 inputs, 24 per side | 10 | 1.50 / 6.1 | 1.50 / 5.7 | 10 / 10 / 10 |
+| 4 stages | 10 | 3.10 / 6.2 | 2.90 / 5.8 | 10 / 10 / 10 |
+| 16 inputs, 32 per side | 10 | 2.20 / 9.0 | 2.60 / 7.6 | 7 / 10 / 10 |
+| 20 inputs, 48 per side | 10 | 2.20 / 13.2 | 10.50 / 9.9 | 1 / 2 / 2 |
+| 24 inputs, 64 per side (1 pass) | 10 | 3.00 / 17.0 | 12.40 / 12.8 | 0 / 0 / 0 |
+
+- **48 and 64 per side do not fit the 8-track template even when density is the objective.** Density falls
+  from 13 to 10 and from 17 to 13 at a cost of 8-9 breaks, and 2 and 0 of 10 cells route. These probes have
+  20-24 inputs and stacks of 7-8 in one row; the limit is the template, not the placement.
+- Up to 32 per side everything routes with either density-aware method (10 of 10).
+- Not measured: more rollouts per option or deeper nesting; the density search with more passes at 64 per
+  side; a lower bound on density for these cells; nested search as a label source for a picker.
+
+### Where this leaves the model (2026-12-17)
+
+- Columns: solved by cheap methods up to 48 per side; the model inside the rule reaches the same counts in
+  about 30 times fewer tries, at equal wall-clock. A picker trained only for that role costs an hour instead
+  of 4.5 and is as good.
+- Routability: 100% to 32 per side with a density tie-break; past that the template is the limit.
+- What a learned picker could still add is the single pass (2 breaks against 1 at 14-24 per side), and that
+  needs labels that say which option is better (rollout values per option, as `nested.py` computes), not
+  which option a winner took. Not done.

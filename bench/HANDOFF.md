@@ -5,7 +5,7 @@ the machine it was written on. Full results and reasoning: [`llm_runs.md`](llm_r
 six sections first). The project plan and open-item list live in the private notebook doc on claude.ai,
 not in this repo.
 
-## Where the work stands (updated 2026-11-29, end of the fifth local 3090 session)
+## Where the work stands (updated 2026-12-17, sixth local 3090 session)
 
 - **Scale path (2026-11-27/28, `llm_runs.md` last three sections).** A search-free randomised greedy placer
   (`cellgym/llm/classical.py`) matches or beats the release model on columns on every set and keeps working to
@@ -29,6 +29,17 @@ not in this repo.
   `MAX_CHANNEL_TRACKS` (needs DRC ground truth on the taller template); (4) the release model as the picker on
   the standard test sets; (5) ground-truth audit of the routed probe layouts. Keep CPU jobs at 8 and
   cap GPU memory in training (run22 filled the card; the user wants headroom).
+- **2026-12-15/17 session (`llm_runs.md`, last three sections).** (1) Density-ordered candidate selection
+  (`routecmp.py --src name=file:K:dens+S`): 0.5-1.5% smaller area, 10 of 10 route at 32 per side, no fix at 48.
+  (2) Picker-only models `pick1` / `pick2` (`hybriddata.py`, `run25_2026_12_15.sh`; decision steps only, 13% of
+  steps, about 1 h of training): as good as step05big inside the hybrid, not better; density-preferring labels
+  did not lower density. (3) `nested.py`, a model-free lookahead search: same break counts as every other
+  method up to 48 per side (so columns are done there), better only at 64 per side; with density as the
+  objective 48 and 64 per side still do not fit the 8-track template. Weights `out/llm/pick1`, `out/llm/pick2`
+  are on the 3090 PC only. Open, none started: per-option rollout values from `nested.py` as picker labels
+  (targets the single pass: 2 breaks against 1 at 14-24 per side); a picker trained from the base model
+  without the full-step stage; decide whether cells past 32 per side matter (taller template) or the scope
+  stops there; the release of step05v3s_e2 with the fallback is unchanged and still pending.
 - **Release candidate: `step05v3s_e2`** (state v3, 2 epochs; second seed `step05v3s_e2_s2`). It replaces
   step05v2s: level at best-of-32, better at best-of-8 on the far sets, stage probes with selection measured
   (0.995 / 1.014 on 2 / 3 stages). Both seeds agree to 0.006 at best-of-32 on every set with 75 cells or more.

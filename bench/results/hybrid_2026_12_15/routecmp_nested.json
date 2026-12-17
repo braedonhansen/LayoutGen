@@ -1,0 +1,206 @@
+{
+ "src": [
+  "nested_breaks=out/llm/scale/hybrid/nested_r2.jsonl:4",
+  "nested_dens8=out/llm/scale/hybrid/nested_dens8.jsonl:4",
+  "hybrid128=out/llm/scale/hybrid/model.jsonl:128:dens+2"
+ ],
+ "max_routed": 4,
+ "sets": {
+  "i16d24/nested_breaks": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 50.5,
+   "density": 6.1,
+   "common": 10,
+   "area_um2": 111.859,
+   "tracks": 4.8,
+   "area_ratio": 1.0,
+   "failures": {},
+   "route_secs_mean": 8.6
+  },
+  "i16d24/nested_dens8": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 50.5,
+   "density": 5.7,
+   "common": 10,
+   "area_um2": 111.595,
+   "tracks": 4.7,
+   "area_ratio": 0.9979,
+   "failures": {},
+   "route_secs_mean": 8.6
+  },
+  "i16d24/hybrid128": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 50.8,
+   "density": 5.15,
+   "common": 10,
+   "area_um2": 111.413,
+   "tracks": 4.2,
+   "area_ratio": 0.9962,
+   "failures": {},
+   "route_secs_mean": 8.6
+  },
+  "stage4/nested_breaks": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 44.7,
+   "density": 6.2,
+   "common": 10,
+   "area_um2": 84.274,
+   "tracks": 5.2,
+   "area_ratio": 1.0,
+   "failures": {},
+   "route_secs_mean": 6.4
+  },
+  "stage4/nested_dens8": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 44.5,
+   "density": 5.91,
+   "common": 10,
+   "area_um2": 83.101,
+   "tracks": 5.2,
+   "area_ratio": 0.9888,
+   "failures": {},
+   "route_secs_mean": 6.4
+  },
+  "stage4/hybrid128": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 44.8,
+   "density": 5.1,
+   "common": 10,
+   "area_um2": 81.401,
+   "tracks": 4.5,
+   "area_ratio": 0.97,
+   "failures": {},
+   "route_secs_mean": 6.4
+  },
+  "i16d32/nested_breaks": {
+   "cells": 10,
+   "cells_passing": 7,
+   "mean_columns": 67.2,
+   "density": 9,
+   "common": 7,
+   "area_um2": 174.611,
+   "tracks": 7.14,
+   "area_ratio": 1.0,
+   "failures": {
+    "route:no-routing": 3
+   },
+   "route_secs_mean": 6.4
+  },
+  "i16d32/nested_dens8": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 67.6,
+   "density": 7.6,
+   "common": 7,
+   "area_um2": 175.414,
+   "tracks": 6.71,
+   "area_ratio": 1.0052,
+   "failures": {},
+   "route_secs_mean": 6.4
+  },
+  "i16d32/hybrid128": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 67.3,
+   "density": 7.53,
+   "common": 7,
+   "area_um2": 173.617,
+   "tracks": 6.43,
+   "area_ratio": 0.9952,
+   "failures": {
+    "route:no-routing": 3
+   },
+   "route_secs_mean": 6.4
+  },
+  "i20d48/nested_breaks": {
+   "cells": 10,
+   "cells_passing": 1,
+   "mean_columns": 99.2,
+   "density": 13.2,
+   "common": 0,
+   "area_um2": null,
+   "tracks": null,
+   "area_ratio": null,
+   "failures": {
+    "route:no-routing": 9
+   },
+   "route_secs_mean": 4.3
+  },
+  "i20d48/nested_dens8": {
+   "cells": 10,
+   "cells_passing": 2,
+   "mean_columns": 101.2,
+   "density": 11,
+   "common": 0,
+   "area_um2": null,
+   "tracks": null,
+   "area_ratio": null,
+   "failures": {
+    "route:no-routing": 9
+   },
+   "route_secs_mean": 4.3
+  },
+  "i20d48/hybrid128": {
+   "cells": 10,
+   "cells_passing": 2,
+   "mean_columns": 99.3,
+   "density": 12.15,
+   "common": 0,
+   "area_um2": null,
+   "tracks": null,
+   "area_ratio": null,
+   "failures": {
+    "route:no-routing": 37
+   },
+   "route_secs_mean": 4.3
+  },
+  "i24d64/nested_breaks": {
+   "cells": 10,
+   "cells_passing": 0,
+   "mean_columns": 132,
+   "density": 17,
+   "common": 0,
+   "area_um2": null,
+   "tracks": null,
+   "area_ratio": null,
+   "failures": {
+    "route:no-routing": 10
+   },
+   "route_secs_mean": 3.3
+  },
+  "i24d64/nested_dens8": {
+   "cells": 10,
+   "cells_passing": 0,
+   "mean_columns": 141.4,
+   "density": 12.8,
+   "common": 0,
+   "area_um2": null,
+   "tracks": null,
+   "area_ratio": null,
+   "failures": {
+    "route:no-routing": 10
+   },
+   "route_secs_mean": 3.3
+  },
+  "i24d64/hybrid128": {
+   "cells": 10,
+   "cells_passing": 0,
+   "mean_columns": 132.8,
+   "density": 16.18,
+   "common": 0,
+   "area_um2": null,
+   "tracks": null,
+   "area_ratio": null,
+   "failures": {
+    "route:no-routing": 39
+   },
+   "route_secs_mean": 3.3
+  }
+ }
+}
