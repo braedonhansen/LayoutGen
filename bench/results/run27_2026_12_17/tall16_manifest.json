@@ -1,0 +1,16 @@
+{
+ "samples": "out/llm/scale/hybrid/uniform.jsonl",
+ "k": 128,
+ "all_routed": true,
+ "sets": {
+  "i20d48": {
+   "cells": 10,
+   "written": 22
+  },
+  "i24d64": {
+   "cells": 10,
+   "no_layout": 3,
+   "written": 7
+  }
+ }
+}

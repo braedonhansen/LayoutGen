@@ -102,8 +102,9 @@ not in this repo.
 
 ## Next steps (in order)
 
-0. **After run26 (2026-12-17), the order below is superseded at the top:** (a) ground truth on the classical
-   layouts of the standard sets and on the 16-track layouts (`run27_2026_12_17.sh export` then `audit`);
+0. **After run26 (2026-12-17), the order below is superseded at the top:** (a) done, run27: 1,249 classical
+   layouts on the standard sets and 29 layouts with 10-16 tracks at 48 / 64 per side are all clean under KLayout, Magic
+   and Netgen (`bench/results/run27_2026_12_17/`); the default track limit is still 8;
    (b) decide the release: the honest headline is the pipeline plus a search-free placer that beats the Euler
    reference, with the model as a measured negative result on placement, or the model release as planned with
    that comparison stated; (c) the gap to hand-made cells (template height, routing on li1 / poly, shared

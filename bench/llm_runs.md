@@ -1757,3 +1757,21 @@ Area relative to classical best of 8, on the cells where all seven sources pass 
   is worth about a factor of 4 in tries on routed area, as on breaks, and nothing beyond what 128 classical
   tries reach. 128 classical tries cost 0.2-1.6 s of one core per cell on these sets.
 - Cells passing does not favour either method (28 and 32 per side are at the edge of the 8-track template).
+
+## run27: ground truth for the run26 claims (2026-12-17, `run27_2026_12_17.sh export` / `audit`, KLayout + Magic + Netgen as in the 2026-11-26 audit)
+
+| layouts | made by | tested on | audited | ground-truth clean | fast checker agrees |
+|---|---|---|---|---|---|
+| classical128 | classical placer, 128 tries, release recipe, one layout per cell | the 13 standard test sets | 1,249 | 1,249 | 1,249 |
+| tall16 | classical placer, 128 tries, fewest columns, up to 16 tracks (`CELLGYM_MAX_TRACKS=16`), every routed candidate | 20 inputs / 48 per side (10 cells, 22 layouts), 24 inputs / 64 per side (7 of 10 cells, 7 layouts) | 29 | 29 | 29 |
+
+- **The classical placer's result on the standard sets holds under the full decks**: every deployed layout
+  is DRC-clean and LVS-correct, so "0.9-3.1% under Euler at 128 tries" is not a fast-checker artefact.
+- **The taller template is clean on everything audited**: 26 of the 29 layouts use 10-16 tracks (3 use 8),
+  none fails KLayout, Magic or Netgen, and the fast checker has no false pass. Small sample (17 cells, one
+  placer); the excluded tap / latch-up rules (nwell.4, LU.2, LU.3) are excluded here as in every audit, and a
+  taller tapless cell is further from any tap, so that exclusion matters more here than at 8 tracks.
+- 3 of 10 cells at 64 per side have no layout in this export: gtexport selects by fewest columns only; with
+  density-ordered selection (`routecmp ... :128:dens+2`) all 10 routed and passed the fast checker in run26.
+- Not done: raising the default `MAX_CHANNEL_TRACKS`; an audit with density-ordered selection; electrical
+  effects of long poly gates across a 16-track channel (not a DRC question).
