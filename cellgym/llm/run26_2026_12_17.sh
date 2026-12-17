@@ -92,7 +92,7 @@ ev() {  # tag model: the picker inside the hybrid on probe3
   [ -f $E/$1_t07.jsonl ] || python -m cellgym.llm.hybrid --model $2 --k 32 --temperature 0.7 --extra $X3 --out $E/$1_t07.jsonl > $E/$1_t07.txt 2>&1
   say "probe3 evaluated $1"
 }
-tr() {  # tag base data epochs
+trn() {  # tag base data epochs
   [ -d $D/$1/model ] || python -m cellgym.llm.train --model $2 --data $3/step_train.jsonl --val $3/step_val.jsonl --out $D/$1 \
     --epochs $4 --micro-tokens 2048 --tokens-per-step 65536 --lr 5e-5 --seed 1 > $D/$1_train.log 2>&1 || { say "$1 train FAILED"; return 1; }
   say "$1 trained"
@@ -109,10 +109,10 @@ ev step05big $D/step05big/model
 ev pick1 $D/pick1/model
 ev pick2 $D/pick2/model
 waitfor $D/data_val1/manifest.json
-tr pick3 $D/step05big/model $D/data_val1 2 && ev pick3 $D/pick3/model
+trn pick3 $D/step05big/model $D/data_val1 2 && ev pick3 $D/pick3/model
 waitfor $D/data_val2/manifest.json
-tr pick4 $D/step05big/model $D/data_val2 2 && ev pick4 $D/pick4/model
-tr pick5 Qwen/Qwen2.5-0.5B $D/data_val1 2 && ev pick5 $D/pick5/model
+trn pick4 $D/step05big/model $D/data_val2 2 && ev pick4 $D/pick4/model
+trn pick5 Qwen/Qwen2.5-0.5B $D/data_val1 2 && ev pick5 $D/pick5/model
 waitfor $E/cpu_done
 SRC="classical1000=$E/uniform1000.jsonl:1000:dens nested=$E/nested.jsonl:4:dens"
 for t in step05big pick3 pick4 pick5; do
