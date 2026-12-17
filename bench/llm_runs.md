@@ -1737,3 +1737,23 @@ The probe2 placements of run23 and the nested-search runs, routed with up to 16 
 - **Not checked against ground truth.** The fast checker was only ever audited on layouts of at most 8 tracks;
   a taller cell changes rail-to-rail height, well and tap geometry. KLayout / Magic / Netgen on these layouts
   is the next step before `MAX_CHANNEL_TRACKS` is raised.
+
+### B/E at equal tries (`routecmp_eq.txt`, same probes, density-ordered selection, up to 4 candidates routed)
+
+Area relative to classical best of 8, on the cells where all seven sources pass (39 / 39 / 28 / 18 / 40 / 33 of
+40). Hybrid samples at T = 0.7:
+
+| tested on | classical 32 / 128 | step05big 8 / 32 | pick4 8 / 32 | cells passing: classical 8 / 32 / 128, step05big 8 / 32, pick4 8 / 32 |
+|---|---|---|---|---|
+| 10 inputs, 20 per side | 0.974 / 0.965 | 0.987 / 0.969 | 0.986 / 0.968 | 40 / 39 / 40, 40 / 40, 40 / 40 |
+| 12 inputs, 24 per side | 0.968 / 0.956 | 0.979 / 0.961 | 0.969 / 0.960 | 40 / 40 / 40, 39 / 40, 40 / 40 |
+| 14 inputs, 28 per side | 0.959 / 0.948 | 0.977 / 0.946 | 0.963 / 0.947 | 37 / 35 / 38, 38 / 37, 35 / 36 |
+| 16 inputs, 32 per side | 0.954 / 0.932 | 0.947 / 0.931 | 0.948 / 0.927 | 32 / 35 / 38, 32 / 37, 32 / 36 |
+| 3 stages | 0.942 / 0.929 | 0.953 / 0.932 | 0.948 / 0.930 | 40 / 40 / 40, 40 / 40, 40 / 40 |
+| 4 stages | 0.959 / 0.934 | 0.964 / 0.926 | 0.947 / 0.917 | 36 / 40 / 40, 36 / 38, 39 / 39 |
+
+- **At equal tries the hybrid is smaller**: 1-5% under classical at 8 tries on every set, and at 32 tries it is
+  level with classical 128 (pick4 from 1.7% smaller on 4 stages to 0.4% larger at 24 per side). So the model
+  is worth about a factor of 4 in tries on routed area, as on breaks, and nothing beyond what 128 classical
+  tries reach. 128 classical tries cost 0.2-1.6 s of one core per cell on these sets.
+- Cells passing does not favour either method (28 and 32 per side are at the edge of the 8-track template).
