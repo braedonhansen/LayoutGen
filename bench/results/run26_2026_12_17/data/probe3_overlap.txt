@@ -1,0 +1,6 @@
+i10d20 cells 40 dropped (in the training corpus) 0
+i12d24 cells 40 dropped (in the training corpus) 0
+i14d28 cells 40 dropped (in the training corpus) 0
+i16d32 cells 40 dropped (in the training corpus) 0
+stage3 cells 40 dropped (in the training corpus) 0
+stage4 cells 40 dropped (in the training corpus) 0

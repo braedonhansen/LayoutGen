@@ -1,0 +1,13 @@
+round 20: 1920 running, 354 asked
+round 40: 1600 running, 248 asked
+round 60: 538 running, 113 asked
+round 80: 8 running, 0 asked
+| set | cells with a placement | best of 1 | best of 8 | model calls per sample |
+|---|---|---|---|---|
+| p3_i10d20 | 40 / 40 | 2.52 | 1.32 | 7 |
+| p3_i12d24 | 40 / 40 | 2.85 | 1.02 | 7 |
+| p3_i14d28 | 40 / 40 | 6.00 | 2.20 | 10 |
+| p3_i16d32 | 40 / 40 | 6.22 | 2.98 | 11 |
+| p3_stage3 | 40 / 40 | 2.75 | 1.70 | 7 |
+| p3_stage4 | 40 / 40 | 5.78 | 3.67 | 11 |
+done in 236s -> out/llm/scale/probe3/pick2_t03.jsonl

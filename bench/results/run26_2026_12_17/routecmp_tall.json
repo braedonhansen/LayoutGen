@@ -1,0 +1,123 @@
+{
+ "src": [
+  "nested_dens8=out/llm/scale/hybrid/nested_dens8.jsonl:4",
+  "nested_breaks=out/llm/scale/hybrid/nested_r2.jsonl:4",
+  "hybrid128=out/llm/scale/hybrid/model.jsonl:128:dens+2",
+  "classical128=out/llm/scale/hybrid/uniform.jsonl:128:dens+2"
+ ],
+ "max_routed": 4,
+ "sets": {
+  "i20d48/nested_dens8": {
+   "cells": 10,
+   "cells_passing": 7,
+   "mean_columns": 101.2,
+   "density": 11,
+   "common": 6,
+   "area_um2": 316.841,
+   "tracks": 9.67,
+   "area_ratio": 1.0,
+   "failures": {
+    "route:no-routing": 3
+   },
+   "route_secs_mean": 19.8
+  },
+  "i20d48/nested_breaks": {
+   "cells": 10,
+   "cells_passing": 7,
+   "mean_columns": 99.2,
+   "density": 13.2,
+   "common": 6,
+   "area_um2": 322.096,
+   "tracks": 12,
+   "area_ratio": 1.0188,
+   "failures": {
+    "route:no-routing": 3
+   },
+   "route_secs_mean": 19.8
+  },
+  "i20d48/hybrid128": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 99.3,
+   "density": 12.15,
+   "common": 6,
+   "area_um2": 300.132,
+   "tracks": 9.67,
+   "area_ratio": 0.9495,
+   "failures": {
+    "route:no-routing": 7
+   },
+   "route_secs_mean": 19.8
+  },
+  "i20d48/classical128": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 100.4,
+   "density": 12.15,
+   "common": 6,
+   "area_um2": 307.892,
+   "tracks": 9.17,
+   "area_ratio": 0.9747,
+   "failures": {
+    "route:no-routing": 10
+   },
+   "route_secs_mean": 19.8
+  },
+  "i24d64/nested_dens8": {
+   "cells": 10,
+   "cells_passing": 5,
+   "mean_columns": 141.4,
+   "density": 12.8,
+   "common": 3,
+   "area_um2": 490.733,
+   "tracks": 11,
+   "area_ratio": 1.0,
+   "failures": {
+    "route:no-routing": 5
+   },
+   "route_secs_mean": 19.0
+  },
+  "i24d64/nested_breaks": {
+   "cells": 10,
+   "cells_passing": 5,
+   "mean_columns": 132,
+   "density": 17,
+   "common": 3,
+   "area_um2": 486.835,
+   "tracks": 15.33,
+   "area_ratio": 0.9928,
+   "failures": {
+    "route:no-routing": 5
+   },
+   "route_secs_mean": 19.0
+  },
+  "i24d64/hybrid128": {
+   "cells": 10,
+   "cells_passing": 8,
+   "mean_columns": 132.8,
+   "density": 16.18,
+   "common": 3,
+   "area_um2": 492.329,
+   "tracks": 15,
+   "area_ratio": 1.0049,
+   "failures": {
+    "route:no-routing": 16
+   },
+   "route_secs_mean": 19.0
+  },
+  "i24d64/classical128": {
+   "cells": 10,
+   "cells_passing": 10,
+   "mean_columns": 136.5,
+   "density": 16.5,
+   "common": 3,
+   "area_um2": 516.14,
+   "tracks": 14,
+   "area_ratio": 1.0514,
+   "failures": {
+    "route:no-routing": 24
+   },
+   "route_secs_mean": 19.0
+  }
+ }
+}

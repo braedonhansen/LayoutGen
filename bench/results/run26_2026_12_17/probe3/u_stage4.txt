@@ -1,0 +1,7 @@
+round 20: 40000 running, 0 asked
+round 40: 40000 running, 0 asked
+round 60: 18 running, 0 asked
+| set | cells with a placement | best of 1 | best of 8 | best of 32 | best of 1000 | model calls per sample |
+|---|---|---|---|---|---|---|
+| p3_stage4 | 40 / 40 | 7.62 | 4.67 | 3.67 | 2.92 | 0 |
+done in 364s -> out/llm/scale/probe3/u_stage4.jsonl

@@ -36,10 +36,23 @@ not in this repo.
   did not lower density. (3) `nested.py`, a model-free lookahead search: same break counts as every other
   method up to 48 per side (so columns are done there), better only at 64 per side; with density as the
   objective 48 and 64 per side still do not fit the 8-track template. Weights `out/llm/pick1`, `out/llm/pick2`
-  are on the 3090 PC only. Open, none started: per-option rollout values from `nested.py` as picker labels
-  (targets the single pass: 2 breaks against 1 at 14-24 per side); a picker trained from the base model
-  without the full-step stage; decide whether cells past 32 per side matter (taller template) or the scope
-  stops there; the release of step05v3s_e2 with the fallback is unchanged and still pending.
+  are on the 3090 PC only.
+- **run26 (2026-12-17, `run26_2026_12_17.sh`, `llm_runs.md` last section, tables in
+  `bench/results/run26_2026_12_17/`).** (A) Pickers on per-option rollout values (`valuedata.py`; pick3 breaks,
+  pick4 breaks then density, pick5 from the base model): no better than step05big from 8 tries up on six new
+  40-cell probe sets (`out/probe3`); one greedy pass stays at 2-7 breaks against 1-3 best known; the two
+  density-labelled pickers are 0.4 breaks better greedy, the only repeated signal. (C) **On the standard test
+  sets the classical placer alone, scored with the release recipe, is smaller than the release model at 32
+  tries on 11 of 12 sets and 0.9-3.1% under Euler at 128 tries**; the release model as picker changes nothing
+  at 32 samples. (B/E) On probe3 classical 1,000 with density selection has the smallest routed area on
+  every set. (D) With up to 16 tracks (`CELLGYM_MAX_TRACKS=16`, or `routecmp --max-tracks 16`) 48 and 64 per
+  side route and pass the fast checker (10 of 10 for classical 128). Weights `pick3`-`pick5` are on the 3090
+  PC only and are not worth moving.
+- **Reading of run26: placement is saturated.** No learned variant beats a randomised greedy rule with
+  selection on columns or area at any size measured; the model only saves tries, and tries are cheap. The
+  measured headroom is elsewhere: hand-made sky130_fd_sc_hd cells are 15% narrower than Euler and 2.72 um tall
+  against 3.1-5.1 um (`bench/human_v0.md`), a gap of tens of percent in area that belongs to the template
+  and the router, against the 1-3% placement is fought over. See "Next steps".
 - **Release candidate: `step05v3s_e2`** (state v3, 2 epochs; second seed `step05v3s_e2_s2`). It replaces
   step05v2s: level at best-of-32, better at best-of-8 on the far sets, stage probes with selection measured
   (0.995 / 1.014 on 2 / 3 stages). Both seeds agree to 0.006 at best-of-32 on every set with 75 cells or more.
@@ -88,6 +101,16 @@ not in this repo.
 - Area is a column-count problem (r = 0.93); there is no track lever.
 
 ## Next steps (in order)
+
+0. **After run26 (2026-12-17), the order below is superseded at the top:** (a) ground truth on the classical
+   layouts of the standard sets and on the 16-track layouts (`run27_2026_12_17.sh export` then `audit`);
+   (b) decide the release: the honest headline is the pipeline plus a search-free placer that beats the Euler
+   reference, with the model as a measured negative result on placement, or the model release as planned with
+   that comparison stated; (c) the gap to hand-made cells (template height, routing on li1 / poly, shared
+   contacts) is where area is left, and is where a learned component would have to be aimed (track
+   assignment, routing choices), not at column order; (d) if a learned placer is still wanted, it needs an
+   objective the rule cannot evaluate in milliseconds (routed area or routability predicted from a
+   placement, as a ranker over the rule's candidates).
 
 1. The remaining gap is the **mean** (k = 1): 6-19% above Euler on unseen sets at T = 0.7, and it is
    already present on the training cells (a fitting / lookahead problem, not generalisation). Measured so far,

@@ -1,0 +1,19 @@
+{
+ "steps": 1242,
+ "seconds": 7298.0,
+ "args": {
+  "model": "out/llm/step05big/model",
+  "data": "out/llm/data_val1/step_train.jsonl",
+  "val": "out/llm/data_val1/step_val.jsonl",
+  "out": "out/llm/pick3",
+  "epochs": 2.0,
+  "lr": 5e-05,
+  "warmup": 30,
+  "tokens_per_step": 65536,
+  "micro_tokens": 2048,
+  "max_len": 3072,
+  "seed": 1,
+  "grad_ckpt": false,
+  "scratch": null
+ }
+}

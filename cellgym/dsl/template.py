@@ -7,6 +7,7 @@ conventions; y is in um from the VSS rail center.
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
 
 MET1_PITCH = 0.34           # hd tech LEF, horizontal tracks
@@ -19,7 +20,9 @@ NDIFF_TO_TRACK = 0.275      # licon.14 0.19 + half licon 0.085
 TRACK_TO_PDIFF = 0.32       # licon.9 + psdm.5a 0.235 + half licon 0.085
 CHANNEL_TRACKS = 3          # default; a plan may ask for another count (`tracks N`)
 MIN_CHANNEL_TRACKS = 1
-MAX_CHANNEL_TRACKS = 8
+# 8 is the limit every audited layout was made under. CELLGYM_MAX_TRACKS raises it for experiments on
+# large cells (the whole process, plan parser and router included); set it on export and on audit alike.
+MAX_CHANNEL_TRACKS = int(os.environ.get("CELLGYM_MAX_TRACKS", "8"))
 EPS = 1e-9
 
 CHANNEL_NAMES = tuple(f"c{i}" for i in range(CHANNEL_TRACKS))   # names at the default count

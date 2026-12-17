@@ -1,0 +1,8 @@
+| set | cells | model best of 32 | classical best of 1 | classical best of 8 | classical best of 32 | classical best of 128 | classical best of 1000 | model fewer / same / more breaks than the last column | classical s per cell for 1000 |
+|---|---|---|---|---|---|---|---|---|---|
+| p3_i10d20 | 40 | 0.78 | 5.00 | 1.98 | 1.40 | 1.15 | 1.12 | 14 / 26 / 0 | 2.80 |
+| p3_i12d24 | 40 | 0.50 | 5.75 | 1.68 | 0.97 | 0.90 | 0.88 | 14 / 26 / 0 | 4.03 |
+| p3_i14d28 | 40 | 0.53 | 7.90 | 4.00 | 2.77 | 2.00 | 1.75 | 33 / 7 / 0 | 8.43 |
+| p3_i16d32 | 40 | 0.28 | 8.80 | 4.42 | 2.67 | 2.05 | 1.75 | 36 / 4 / 0 | 12.55 |
+| p3_stage3 | 40 | 0.97 | 4.12 | 2.10 | 1.65 | 1.55 | 1.55 | 20 / 20 / 0 | 1.40 |
+| p3_stage4 | 40 | 1.50 | 7.55 | 4.55 | 3.85 | 3.23 | 2.92 | 33 / 7 / 0 | 5.41 |

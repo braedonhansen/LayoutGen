@@ -1,0 +1,7 @@
+round 20: 49205 running, 0 asked
+| set | cells with a placement | best of 1 | best of 8 | best of 32 | best of 128 | model calls per sample |
+|---|---|---|---|---|---|---|
+| ood9_all | 200 / 200 | 1.80 | 0.77 | 0.71 | 0.71 | 0 |
+| ood10_all | 145 / 145 | 1.43 | 0.82 | 0.77 | 0.77 | 0 |
+| oodstack5_dev | 75 / 75 | 1.99 | 0.91 | 0.76 | 0.75 | 0 |
+done in 71s -> out/llm/scale/std/u_b.jsonl

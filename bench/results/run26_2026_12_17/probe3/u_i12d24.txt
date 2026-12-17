@@ -1,0 +1,7 @@
+round 20: 40000 running, 0 asked
+round 40: 40000 running, 0 asked
+round 60: 921 running, 0 asked
+| set | cells with a placement | best of 1 | best of 8 | best of 32 | best of 1000 | model calls per sample |
+|---|---|---|---|---|---|---|
+| p3_i12d24 | 40 / 40 | 5.25 | 1.77 | 1.07 | 0.88 | 0 |
+done in 323s -> out/llm/scale/probe3/u_i12d24.jsonl

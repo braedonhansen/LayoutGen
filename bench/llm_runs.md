@@ -1599,3 +1599,141 @@ Routed with `routecmp` (4 candidates, fast checker):
 - What a learned picker could still add is the single pass (2 breaks against 1 at 14-24 per side), and that
   needs labels that say which option is better (rollout values per option, as `nested.py` computes), not
   which option a winner took. Not done.
+
+## run26: value-labelled pickers, larger probes, the hybrid and the classical placer on the standard sets, a taller template (2026-12-17, `run26_2026_12_17.sh`, 8 h 50 min)
+
+One batch, five questions. No step failed. Everything in `CELLGYM_STATE=v3`; tables in
+`bench/results/run26_2026_12_17/`. One seed per model, one run of the (not reproducible) classical placer.
+
+### New probe sets (`out/probe3`, cells in `bench/results/run26_2026_12_17/probe3_cells.tgz`)
+
+Six sets of 40 cells, none of them in the step05big corpus (0 dropped): 10 / 12 / 14 / 16 inputs with 20 / 24 /
+28 / 32 devices per side (stack 5-6), 3 stages (12-20 per side) and 4 stages (20-28 per side). All inside the
+range step05big and the pickers were trained on (<= 16 inputs, <= 32 per side, stack <= 6, 1-4 stages), so
+this is an in-range test on unseen cells; 40 cells per set against 10-20 before.
+
+### A. Pickers trained on per-option values (`valuedata.py`)
+
+Labels: at each decision of a nested-search pass (6 rollouts per option, 2 passes per cell, 8,000 synthbig
+cells) one example per option tied for the best rollout value; decisions where all options tie are dropped.
+`data_val1` (objective breaks): 153,414 train examples, 76% of decisions informative, 26 min.
+`data_val2` (breaks, then density): 126,983, 82%, 26 min. Training 2 epochs, lr 5e-5, as run25:
+pick3 = step05big + val1 (122 min, val loss 0.307 -> 0.281), pick4 = step05big + val2 (107 min, 0.268 ->
+0.240), pick5 = base Qwen2.5-0.5B + val1, no full-step stage at all (133 min, 0.385 -> 0.290).
+
+Mean diffusion breaks inside the hybrid, trained range -> tested on probe3 (40 cells per set, every cell
+placed by every model):
+
+| tested on | classical 1 / 8 / 32 / 128 / 1,000 | nested, 4 passes | one greedy pass: step05big / pick1 / pick2 / pick3 / pick4 / pick5 | best of 32 at T = 0.7, same order |
+|---|---|---|---|---|
+| 10 inputs, 20 per side | 5.00 / 1.98 / 1.40 / 1.15 / 1.12 | 1.12 | 3.02 / 2.38 / 2.15 / 2.30 / 2.27 / 2.98 | 1.23 / 1.15 / 1.20 / 1.18 / 1.20 / 1.18 |
+| 12 inputs, 24 per side | 5.75 / 1.68 / 0.97 / 0.90 / 0.88 | 0.88 | 2.75 / 2.67 / 2.15 / 2.27 / 2.50 / 2.85 | 0.90 / 0.90 / 0.90 / 0.90 / 0.88 / 0.97 |
+| 14 inputs, 28 per side | 7.90 / 4.00 / 2.77 / 2.00 / 1.75 | 1.80 | 5.58 / 6.25 / 5.60 / 6.58 / 5.80 / 6.42 | 1.98 / 1.98 / 1.88 / 2.15 / 2.12 / 1.95 |
+| 16 inputs, 32 per side | 8.80 / 4.42 / 2.67 / 2.05 / 1.75 | 1.85 | 6.97 / 6.25 / 6.38 / 6.83 / 5.85 / 7.20 | 2.08 / 2.02 / 2.15 / 2.10 / 1.95 / 2.17 |
+| 3 stages | 4.12 / 2.10 / 1.65 / 1.55 / 1.55 | 1.55 | 2.92 / 2.62 / 2.45 / 2.65 / 2.27 / 2.98 | 1.60 / 1.57 / 1.55 / 1.57 / 1.55 / 1.57 |
+| 4 stages | 7.55 / 4.55 / 3.85 / 3.23 / 2.92 | 3.00 | 5.55 / 6.38 / 5.72 / 5.80 / 5.53 / 6.28 | 3.23 / 3.02 / 3.00 / 3.15 / 3.17 / 3.30 |
+
+Paired against step05big over all 240 cells (mean difference in breaks, standard error in brackets):
+
+| picker | greedy | best of 8 at T = 0.3 | best of 32 at T = 0.7 |
+|---|---|---|---|
+| pick1 (decision steps, existing labels) | -0.04 (0.19) | -0.15 (0.08) | -0.06 (0.03) |
+| pick2 (decision steps, density-preferring labels) | -0.39 (0.19) | -0.27 (0.07) | -0.05 (0.03) |
+| pick3 (values, breaks) | -0.06 (0.22) | -0.13 (0.08) | +0.01 (0.03) |
+| pick4 (values, breaks then density) | -0.43 (0.19) | -0.15 (0.08) | -0.02 (0.03) |
+| pick5 (values, from the base model) | +0.32 (0.21) | -0.02 (0.08) | +0.03 (0.03) |
+
+- **Value labels do not close the single-pass gap.** One greedy pass gives 2.2-7.2 breaks against 0.9-2.9 for
+  the best known; the best pickers (pick2, pick4) are 0.4 breaks better than step05big (two standard errors),
+  about a tenth of the gap. A greedy pass is worth about 2-7 classical tries.
+- **With 32 tries every picker is the same** (within 0.06 of step05big, 195-205 of 240 cells identical), and
+  all sit between classical 128 and classical 1,000. No picker goes below classical 1,000 on a set mean.
+- **The full-step stage adds little**: pick5, which never saw a full placement, is 0.3 worse greedy (1.5
+  standard errors) and level from 8 tries up.
+- **The two pickers with density in the labels are the two best greedy** (pick2, pick4), the only repeated
+  signal among five models; it is small.
+- Not measured: a second seed for any picker; more rollouts or deeper nesting as the label source; pickers
+  outside the trained range; a larger base model.
+
+### B/E. Routed area on probe3 (`routecmp`, up to 4 candidates per cell, fast checker)
+
+Area relative to classical best of 1,000 with density-ordered selection, on the cells where every source
+passes (39 / 39 / 18 / 13 / 38 / 29 of 40). The tries are not equal across columns:
+
+| tested on | cells passing: classical 1,000 / nested / step05big 8 / pick4 8 | nested (4 passes) | greedy: step05big / pick3 / pick4 / pick5 | best of 8: step05big / pick3 / pick4 / pick5 |
+|---|---|---|---|---|
+| 10 inputs, 20 per side | 40 / 40 / 40 / 40 | 1.020 | 1.111 / 1.072 / 1.069 / 1.098 | 1.017 / 1.022 / 1.017 / 1.027 |
+| 12 inputs, 24 per side | 40 / 40 / 40 / 40 | 1.020 | 1.091 / 1.062 / 1.076 / 1.096 | 1.023 / 1.020 / 1.012 / 1.015 |
+| 14 inputs, 28 per side | 39 / 35 / 38 / 34 | 1.038 | 1.148 / 1.186 / 1.150 / 1.175 | 1.045 / 1.036 / 1.054 / 1.058 |
+| 16 inputs, 32 per side | 36 / 31 / 34 / 30 | 1.023 | 1.140 / 1.120 / 1.098 / 1.140 | 1.046 / 1.044 / 1.020 / 1.023 |
+| 3 stages | 40 / 40 / 40 / 40 | 1.042 | 1.127 / 1.106 / 1.096 / 1.153 | 1.046 / 1.038 / 1.025 / 1.045 |
+| 4 stages | 40 / 39 / 37 / 40 | 1.042 | 1.152 / 1.164 / 1.139 / 1.197 | 1.077 / 1.061 / 1.084 / 1.094 |
+
+- **The classical placer with 1,000 tries and density selection gives the smallest area on every set**; the
+  hybrid with 8 tries is 1-9% larger, one greedy pass 6-20% larger.
+- **Routability falls from 28 per side**: 39 and 36 of 40 cells route at 28 and 32 per side for classical
+  1,000, 30-38 for the pickers (channel density 8-9.3 against the 8-track template). At 20-24 per side and on
+  the stage probes 37-40 of 40.
+- Nested search finds the same columns but denser channels (its objective was breaks), so 2-4% more area.
+
+### C. The release model as picker, and the classical placer alone, on the standard test sets
+
+`hybrid.py` with step05v3s_e2 (trained on <= 5 inputs, stack <= 4, <= 9 per side, 1-2 stages) and
+`--pick uniform` (classical placer, 128 tries), both scored like the release recipe
+(`score --tracks area --select fewcol --k K`): fewest-column placements among the first K, routed at the
+area-optimal track count. Fast-checker pass 100% per sample and per cell in every row. Best-of-K area / Euler
+area; the "model alone" columns are run12 (same model, same recipe, no rule).
+
+| tested on | cells | model alone 8 / 32 | hybrid 1 (greedy) / 4 / 8 / 32 | classical 8 / 32 / 128 |
+|---|---|---|---|---|
+| val (in distribution) | 15 | 1.009 / 1.004 | 1.048 / 1.020 / 1.000 / 1.004 | 1.002 / 0.988 / 0.985 |
+| test_id (in distribution) | 25 | 0.994 / 0.986 | 1.010 / 0.994 / 0.991 / 0.987 | 0.991 / 0.984 / 0.984 |
+| 6 inputs (trained <= 5) | 167 | 0.997 / 0.986 | 1.035 / 1.006 / 0.999 / 0.989 | 0.994 / 0.983 / 0.980 |
+| 7 inputs | 205 | 0.992 / 0.984 | 1.030 / 1.001 / 0.995 / 0.987 | 0.995 / 0.980 / 0.977 |
+| 8 inputs | 120 | 0.999 / 0.992 | 1.023 / 1.002 / 0.997 / 0.992 | 0.996 / 0.988 / 0.986 |
+| 9 inputs | 200 | 1.001 / 0.991 | 1.032 / 1.005 / 0.999 / 0.993 | 0.995 / 0.986 / 0.984 |
+| 10 inputs | 145 | 1.002 / 0.995 | 1.018 / 1.002 / 0.999 / 0.996 | 0.997 / 0.991 / 0.989 |
+| stack depth 5 (trained <= 4) | 75 | 1.002 / 0.983 | 1.057 / 1.011 / 0.998 / 0.986 | 1.005 / 0.976 / 0.969 |
+| stack depth 6 | 174 | 1.001 / 0.990 | 1.058 / 1.016 / 1.006 / 0.994 | 1.008 / 0.988 / 0.981 |
+| 10 devices per side (trained <= 9) | 87 | 1.010 / 0.996 | 1.076 / 1.021 / 1.006 / 0.994 | 1.029 / 0.992 / 0.981 |
+| 11 per side | 19 | 1.026 / 0.998 | 1.073 / 1.025 / 1.006 / 0.995 | 1.042 / 1.002 / 0.977 |
+| 12 per side | 15 | 1.027 / 1.003 | 1.112 / 1.034 / 1.015 / 1.002 | 1.040 / 1.002 / 0.991 |
+
+- **The classical placer alone beats the release result.** With 32 tries it is smaller than the
+  model at 32 samples on 11 of 12 sets (by 0.001-0.007, val 0.016 on 15 cells; 11 per side is 0.004 behind),
+  and with 128 tries it is the smallest on every set: 0.9-3.1% under Euler, against 1.7% under to 0.4% over
+  for the model at 32.
+  128 tries cost well under a second of one CPU core per cell; the model needs a GPU.
+- **The rule does not improve the release model at 32 samples** (within 0.004 on every set). At 8 samples it
+  helps only on the farthest sets (11 per side 1.026 -> 1.006, 12 per side 1.027 -> 1.015, 10 per side
+  1.010 -> 1.006) and is level elsewhere.
+- **At 8 tries the hybrid is ahead of the classical placer on the far sets** (10-12 per side 1.006-1.015
+  against 1.029-1.042) and level on the others; at 32 the classical placer has caught up. Same pattern as on
+  the large probes: the model saves tries, it does not find smaller layouts.
+- So in the release range the claim "the model beats the Euler search on area" also holds for a randomised
+  greedy rule with no model, at lower cost. The Euler reference there is one plan per cell, with no selection
+  over alternatives.
+- Not measured: ground truth on the classical and hybrid layouts (fast checker only); the stage probes with
+  this recipe; a second classical run (it is not reproducible run to run).
+
+### D. A taller template on 48 and 64 per side (`routecmp --max-tracks 16`, fast checker only)
+
+The probe2 placements of run23 and the nested-search runs, routed with up to 16 tracks instead of 8
+(10 cells per set; outside every model's training range):
+
+| tested on | source | cells passing at 8 tracks (earlier runs) | cells passing at <= 16 tracks | channel density | mean tracks used |
+|---|---|---|---|---|---|
+| 20 inputs, 48 per side | classical 128, dens+2 | 0-3 | 10 | 12.2 | 9.2 |
+| 20 inputs, 48 per side | hybrid 128 (step05big), dens+2 | 2 | 10 | 12.2 | 9.7 |
+| 20 inputs, 48 per side | nested, density objective | 2 | 7 | 11.0 | 9.7 |
+| 24 inputs, 64 per side | classical 128, dens+2 | 0 | 10 | 16.5 | 14.0 |
+| 24 inputs, 64 per side | hybrid 128, dens+2 | 0 | 8 | 16.2 | 15.0 |
+| 24 inputs, 64 per side | nested, density objective | 0 | 5 | 12.8 | 11.0 |
+
+- **With 16 tracks every cell at 48 and 64 per side routes and passes the fast checker for the classical
+  placer** (10 of 10 on both sets), 8-10 for the hybrid. The limit seen since run24 is the template height.
+- Tracks used and area are on the 6 and 3 cells that pass for all four sources, so the area ratios in
+  `routecmp_tall.txt` are not conclusive.
+- **Not checked against ground truth.** The fast checker was only ever audited on layouts of at most 8 tracks;
+  a taller cell changes rail-to-rail height, well and tap geometry. KLayout / Magic / Netgen on these layouts
+  is the next step before `MAX_CHANNEL_TRACKS` is raised.

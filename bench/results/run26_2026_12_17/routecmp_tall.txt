@@ -1,0 +1,10 @@
+| set | cells | source | cells passing | mean columns | channel density | on cells passing in all: n | area um^2 | tracks | area / nested_dens8 | failures | route s mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| i20d48 | 10 | nested_dens8 | 7 | 101.2 | 11 | 6 | 316.841 | 9.67 | 1.0 | {'route:no-routing': 3} | 19.8 |
+| i20d48 | 10 | nested_breaks | 7 | 99.2 | 13.2 | 6 | 322.096 | 12 | 1.0188 | {'route:no-routing': 3} | 19.8 |
+| i20d48 | 10 | hybrid128 | 10 | 99.3 | 12.15 | 6 | 300.132 | 9.67 | 0.9495 | {'route:no-routing': 7} | 19.8 |
+| i20d48 | 10 | classical128 | 10 | 100.4 | 12.15 | 6 | 307.892 | 9.17 | 0.9747 | {'route:no-routing': 10} | 19.8 |
+| i24d64 | 10 | nested_dens8 | 5 | 141.4 | 12.8 | 3 | 490.733 | 11 | 1.0 | {'route:no-routing': 5} | 19.0 |
+| i24d64 | 10 | nested_breaks | 5 | 132 | 17 | 3 | 486.835 | 15.33 | 0.9928 | {'route:no-routing': 5} | 19.0 |
+| i24d64 | 10 | hybrid128 | 8 | 132.8 | 16.18 | 3 | 492.329 | 15 | 1.0049 | {'route:no-routing': 16} | 19.0 |
+| i24d64 | 10 | classical128 | 10 | 136.5 | 16.5 | 3 | 516.14 | 14 | 1.0514 | {'route:no-routing': 24} | 19.0 |

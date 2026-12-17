@@ -117,6 +117,19 @@ What this does not show:
   smaller than the placer's at 32 tries. From 32 per side the 8-track cell
   template, not the placement, decides whether a cell routes (7 to 9 of 10 at
   32 per side, 0 to 3 at 48, none at 64, for both methods).
+- On the standard test sets the same placer with no model is at least as good
+  as the release model on routed area: with 32 tries it is smaller on 11 of 12
+  sets, and with 128 tries (under a second of one CPU core per cell) it is 0.9
+  to 3.1% under the Euler baseline on every set, fast checker only
+  (`bench/llm_runs.md`, run26). The Euler baseline is one plan per cell. Using
+  the release model as the picker inside the rule changes nothing at 32
+  samples and helps at 8 samples only at 10 to 12 devices per side.
+- Five picker models trained three different ways (run25, run26), including on
+  per-option lookahead values, are equal within noise from 8 tries up; one
+  greedy pass stays at 2 to 7 breaks where the best known is 1 to 3.
+- With up to 16 routing tracks instead of 8, the cells at 48 and 64 devices per
+  side route and pass the fast checker (10 of 10 for the classical placer).
+  That taller template has not been checked against KLayout, Magic or Netgen.
 - A single greedy placement is 2 to 20% larger than the baseline (3 to 5% on
   the 6-to-10-input sets); the result above needs 32 samples (about 10 s per
   cell on an RTX 3090 at 14 to 24 devices per side).

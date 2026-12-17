@@ -1,0 +1,17 @@
+round 20: 20336 running, 1596 asked
+| set | cells with a placement | best of 1 | best of 8 | best of 32 | model calls per sample |
+|---|---|---|---|---|---|
+| val | 15 / 15 | 0.80 | 0.33 | 0.27 | 3 |
+| test_id | 25 / 25 | 0.48 | 0.32 | 0.32 | 2 |
+| ood6_dev | 167 / 167 | 0.87 | 0.55 | 0.51 | 3 |
+| ood7_dev | 205 / 205 | 1.19 | 0.72 | 0.68 | 3 |
+| ood8_dev | 120 / 120 | 1.08 | 0.73 | 0.69 | 3 |
+| ood9_all | 200 / 200 | 1.21 | 0.82 | 0.77 | 3 |
+| ood10_all | 145 / 145 | 1.24 | 0.83 | 0.79 | 3 |
+| oodstack5_dev | 75 / 75 | 1.51 | 0.85 | 0.79 | 4 |
+| oodstack6_all | 174 / 174 | 1.38 | 0.81 | 0.71 | 4 |
+| ooddev10_dev | 87 / 87 | 1.59 | 0.74 | 0.61 | 5 |
+| ooddev11_dev | 19 / 19 | 1.63 | 0.58 | 0.53 | 5 |
+| ooddev12_all | 15 / 15 | 2.73 | 0.67 | 0.53 | 6 |
+| adder | 2 / 2 | 0.00 | 0.00 | 0.00 | 2 |
+done in 1110s -> out/llm/scale/std/e2_t07.jsonl

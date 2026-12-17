@@ -1,0 +1,25 @@
+{
+ "plans": [
+  "out/synthbig/plans.jsonl"
+ ],
+ "cells": 8000,
+ "rollouts": 6,
+ "passes": 2,
+ "objective": "dens",
+ "rename": 0.9,
+ "state": "v3",
+ "counts": {
+  "train": 126983,
+  "val": 6826
+ },
+ "stats": {
+  "decisions": 87326,
+  "informative": 71741,
+  "passes": 16000,
+  "breaks": 25123,
+  "examples": 133809
+ },
+ "informative_fraction": 0.822,
+ "mean_breaks_of_search": 1.57,
+ "seconds": 1537.8
+}

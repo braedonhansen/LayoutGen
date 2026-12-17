@@ -1,0 +1,9 @@
+round 20: 20726 running, 0 asked
+| set | cells with a placement | best of 1 | best of 8 | best of 32 | best of 128 | model calls per sample |
+|---|---|---|---|---|---|---|
+| val | 15 / 15 | 0.80 | 0.33 | 0.27 | 0.27 | 0 |
+| test_id | 25 / 25 | 0.80 | 0.36 | 0.32 | 0.32 | 0 |
+| ood6_dev | 167 / 167 | 1.61 | 0.56 | 0.51 | 0.51 | 0 |
+| ood7_dev | 205 / 205 | 1.61 | 0.74 | 0.68 | 0.67 | 0 |
+| ood8_dev | 120 / 120 | 1.51 | 0.71 | 0.67 | 0.67 | 0 |
+done in 77s -> out/llm/scale/std/u_a.jsonl
