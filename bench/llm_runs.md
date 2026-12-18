@@ -1822,6 +1822,12 @@ layout / the smallest of all routed candidates of the cell ("oracle").
   oracle on about half of the cells for every predictor except random and density-first.
 - Not done: `routecmp` / `gtexport` still order by density first (`dens+S`); switching the default.
 
+**More labels do not help the feature models** (`ranklab_feat_b.txt`): refit on 21,428 probe4 candidates
+(the first 6,545 plus a second draw of 28 per cell, `run29_labels_2026_12_17.sh`) against 6,545. First pick /
+oracle on probe3: ridge 1.0151 (was 1.015), MLP 1.0154 (was 1.017), columns-first 1.0181; on the held-out
+half of the standard sets ridge 1.0167, MLP 1.0150, columns-first 1.0153. Three times the data moves
+nothing: what is left after the column count is not in these 28 features.
+
 ### B. A language model as the predictor (`arealm.py`, `run29_lm_2026_12_17.sh`, Qwen2.5-0.5B, 6 epochs, 13 min each on the 3090)
 
 The model reads a placement as text and writes `T/WW`: routed tracks and a width index (or `x` if it does
@@ -1848,6 +1854,32 @@ column, and max density, columns, breaks).
   What is left after the column count looks like routing variation the placement text does not show.
 - Unmeasured: other seeds; a larger model; the fail prediction as a pre-filter (mean P(fail) on failed
   candidates 0.02-0.47 against 0.00-0.14 on routed ones with the density line).
+
+**Arm c: small cells added to the training labels** (`run29_lmc_2026_12_17.sh`). Trained on the probe4
+labels plus half of the standard-set labels (cells split by a hash of the cell id; 13,977 candidates against
+6,545 in arm a), tested on probe3 (unchanged) and on the other half of the standard sets (623 cells, 7,428
+candidates). Two things change against arm a at once: the sizes covered and the number of labels (arm b
+below separates them).
+
+| | tracks exact, probe3 (by set) | tracks exact, standard-set half (by set) | first pick / oracle, probe3 | standard-set half |
+|---|---|---|---|---|
+| LM raw | 0.50-0.58 | 0.53-0.65 | 1.0167 | 1.0128 |
+| LM + density line | 0.43-0.61 | 0.50-0.63 | 1.0162 | 1.0151 |
+| channel density taken as the tracks | 0.09-0.44 | 0.41-0.62 | - | - |
+| columns only (rule) | - | - | 1.0181 | 1.0153 |
+| ridge / MLP on features (same labels) | - | - | 1.0149 / 1.0171 | 1.0122 / 1.0099 |
+
+- **With the sizes covered, the raw input is as good as the engineered one**: raw goes from 0.02-0.46 to
+  0.53-0.65 on small cells and from 0.29-0.39 to 0.50-0.58 on probe3; the density line no longer adds
+  anything (it is lower on the two largest probe3 sets, 0.46 / 0.43 against 0.55 / 0.50). The computed line
+  was a substitute for coverage: it carried the model to sizes it had no labels for, and stopped mattering
+  once it had them.
+- Width is still at the level of a constant (abs error 1.7-3.1 against 1.5-3.1 on probe3).
+- As a selector the gain stays small: 1.0167 against 1.0181 for columns-first on probe3 (240 cells), 1.0128
+  against 1.0153 on the standard-set half; the MLP on hand features is best there (1.0099). All of these are
+  within about half a percent of each other; one seed.
+- Fail prediction: mean P(fail) 0.53-0.59 on failed candidates of the two largest sets against 0.08 on
+  routed ones (raw).
 
 ### C. The gap to hand-made cells at equal transistor sizes (`handgap.py`, `run29_handgap_2026_12_17.sh`)
 
@@ -1892,5 +1924,31 @@ unchanged (4 per family); 238 cells finish as generated. Columns of the finished
   best of 8 sampled tries (50.07). Training with 90% renamed cells made the mean invariant, not the answer:
   the model's choice among near-equal options is decided by token identity (and by the order names induce
   in the state lines), which is the same reading as run26: it has no reliable ranking of the options.
-- Unmeasured: which part of the renaming (input letters, net numbers, the order of nets in the state lines)
-  carries the effect; the hybrid's picker under the same rewrites.
+- **At equal tries, new spellings are slightly better than sampling** (234 cells where all 5 spellings and
+  all 8 samples finish; samples drawn at random from the 8, 200 draws; mean columns of the best try):
+
+  | tries | greedy on K spellings | K samples at T = 0.7 | greedy + (K-1) samples |
+  |---|---|---|---|
+  | 1 | 53.24 | 54.57 | 53.24 |
+  | 2 | 51.64 | 52.44 | 51.89 |
+  | 3 | 50.82 | 51.51 | 51.15 |
+  | 5 | 50.23 | 50.58 | 50.38 |
+
+  Each spelling gives a greedy-quality answer that differs from the others; a sample pays about 1.3 columns
+  for its randomness. The difference is 0.15-0.35 columns (under 1%), one model, one seed; 5 spellings plus
+  8 samples reach 49.39.
+- **Which names** (`run29_inv2_2026_12_17.sh`, `big_report2.txt`, 4 copies per kind, same 238 cells):
+
+  | renamed | same columns as the original | mean columns | sd over copies | better / worse | best of original + 4 |
+  |---|---|---|---|---|---|
+  | input letters only | 0.43 | 53.18 | 1.75 | 285 / 260 | 51.23 |
+  | internal nets only | 0.21 | 53.73 | 2.67 | 344 / 411 | 50.55 |
+  | both (as above) | 0.18 | 53.68 | 2.72 | 355 / 421 | 50.39 |
+
+  The internal net numbers carry most of it: renaming them alone moves the answer almost as often as
+  renaming everything. Input letters alone still change it on 57% of the cells. Both grow with size (same
+  columns under a full rename: 0.37 on 3-stage cells of 30 columns, 0.04 at 16 inputs / 77 columns): more
+  steps, more near-ties to tip.
+- Unmeasured: whether the net numbers act through their tokens or through the order they give the state
+  lines; the hybrid's picker under the same rewrites; a model trained with names assigned canonically from
+  the state.

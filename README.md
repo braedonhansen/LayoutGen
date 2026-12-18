@@ -13,6 +13,12 @@ On top of the environment sits a learned placement policy (`cellgym/llm`): a
 classical router finishing the layout. Results, limits and how to reproduce
 them are in [Learned placement model](#learned-placement-model) below.
 
+This is a side project: an exploration of what a small language model can and
+cannot do on a layout problem, and of how the form of its data changes that. It
+is not a product or a release. The findings that came out against the model are
+part of the result; the short version is in
+[What the exploration found](#what-the-exploration-found).
+
 ## Install
 
 Python 3.10+, standard library only for everything except ground truth. DRC/LVS
@@ -150,6 +156,36 @@ training data came out byte-identical and the retrained model landed within
 of the 30 three-stage cells left without a passing layout (pass 96.7% there).
 Weights are not published yet. Every run, with what it was trained on and
 tested on: [`bench/llm_runs.md`](bench/llm_runs.md).
+
+## What the exploration found
+
+Each line is one measured thing; details, test sets and what is unmeasured are
+in [`bench/llm_runs.md`](bench/llm_runs.md).
+
+- **The representation decided what transferred.** A model that wrote a whole
+  plan at once passed on 69% of 7-input and 56% of 8-input cells after
+  training on at most 5 inputs; the same base model choosing one column at a
+  time from a state the environment computes passes on every test set in the
+  table above, up to 10 inputs and 12 devices per side.
+- **A classical method was the right baseline, and it won.** A randomised greedy
+  placer with many tries matches or beats the model at every size measured. The
+  model is useful only as a picker inside that placer at small try counts.
+- **The model has no firm ranking among near-equal moves.** Renaming the nets of
+  a cell changes its greedy answer on 82% of cells while the mean stays the
+  same; a new spelling behaves like a new random sample (run29 D).
+- **A computed input line substitutes for training coverage.** A model
+  predicting routed track count from a placement was wrong on 94 to 98% of
+  candidates on six sets of smaller cells than it trained on; adding one
+  computed line (channel density per column) made it 37 to 58% right there.
+  With the smaller cells in training the raw input does as well and the line
+  adds nothing (run29 B).
+- **Selection is nearly solved by one rule.** Routing the fewest-column
+  placement first is within 1.5 to 1.8% of the best of 12 to 24 routed
+  candidates; feature models and language models trained on up to 21,000 routed
+  labels gain about 0.3% over it (run28, run29 A).
+- **The gap to hand-made cells is in the template, not the placement.** At equal
+  transistor sizes the generated cells are about 40% larger than
+  sky130_fd_sc_hd cells with the same transistor count (run29 C; 26 cells).
 
 ## Benchmark splits
 
