@@ -60,6 +60,11 @@ not in this repo.
   feature models and a fine-tuned LM only match it; the LM reads routed tracks from a placement only when a
   computed density line is in its input (2-6% exact on unseen sizes without, 37-58% with); the placement
   model is invariant to device order but its greedy answer changes with net names on 82% of cells.
+  Later the same night: with small cells in the labels the raw input does as well as the density line
+  (0.53-0.65), three times the large-cell labels fix in-range accuracy but not smaller cells, and make the
+  density-line model transfer worse; tokens alone and order alone each change the placement on 77% of cells.
+  Not done: columns-first as the default selection order (`routecmp` still uses density first); the
+  canonical-name retrain.
 - **Release candidate: `step05v3s_e2`** (state v3, 2 epochs; second seed `step05v3s_e2_s2`). It replaces
   step05v2s: level at best-of-32, better at best-of-8 on the far sets, stage probes with selection measured
   (0.995 / 1.014 on 2 / 3 stages). Both seeds agree to 0.006 at best-of-32 on every set with 75 cells or more.
