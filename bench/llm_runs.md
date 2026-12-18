@@ -1987,6 +1987,23 @@ unchanged (4 per family); 238 cells finish as generated. Columns of the finished
   Either one alone is enough: the answer changes on 77% of the cells when only the digits change and on 77%
   when only the order does. The input-letter rename also keeps the order (43% the same), so that one is a
   pure token effect too. There is no single channel to close with a canonical order.
-- Unmeasured: the hybrid's picker under the same rewrites; a model trained with names assigned canonically
+- **Inside the classical rule the spelling matters less, not nothing** (`run29_inv4_2026_12_18.sh`,
+  `run29_inv5_2026_12_18.sh`, `hyb_report.txt`): the same model as the picker in the hybrid, greedy pick, 240
+  cells. Renamed copies give the same columns as the original on 32% of the cells (18% for the model alone),
+  sd 1.62 columns (2.72), better / worse 326 / 327; shuffled device lines 99% the same. Mean columns of the
+  best try at equal tries, original spelling unless stated:
+
+  | tries | hybrid, greedy on K spellings | hybrid, K samples (T = 0.7) | classical rule alone, K tries |
+  |---|---|---|---|
+  | 1 | 51.44 | 52.02 | 53.43 |
+  | 2 | 50.48 | 50.70 | 52.02 |
+  | 3 | 49.99 | 50.11 | 51.34 |
+  | 5 | 49.51 | 49.55 | 50.64 |
+  | 8 | - | 49.18 | 50.12 |
+
+  The rule removes the options where the model's ranking was weakest, so fewer steps are left to tip (and
+  the hybrid's single greedy pass, 51.44, is 2 columns better than the model's own, 53.45). Spellings and
+  samples are equal as a source of tries here. One model, one seed.
+- Unmeasured: a model trained with names assigned canonically
   (order and numbers both fixed by the circuit), which would make the answer invariant by construction but
   needs a 6-hour retrain to see whether quality moves.
