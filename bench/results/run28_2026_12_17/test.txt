@@ -1,0 +1,8 @@
+| set | cells | cells with a pass in the rule's first 4 | candidates routed per cell | pass rate | rule's first / best of first 4 | oracle / best of first 4 | cells where the oracle is outside the first 4 | route s mean |
+|---|---|---|---|---|---|---|---|---|
+| p3_i16d32 | 40 | 40 | 22.9 | 0.765 | 1.0245 | 0.9817 | 23 | 4.7 |
+| p3_i14d28 | 40 | 40 | 23.6 | 0.857 | 1.0212 | 0.9861 | 21 | 4.2 |
+| p3_stage4 | 40 | 40 | 24.0 | 0.909 | 1.0291 | 0.9943 | 9 | 4.3 |
+| p3_i12d24 | 40 | 40 | 24.0 | 0.964 | 1.0240 | 0.9834 | 21 | 3.8 |
+| p3_i10d20 | 40 | 40 | 24.0 | 0.990 | 1.0239 | 0.9796 | 22 | 2.6 |
+| p3_stage3 | 40 | 40 | 24.0 | 0.984 | 1.0304 | 0.9941 | 12 | 1.8 |

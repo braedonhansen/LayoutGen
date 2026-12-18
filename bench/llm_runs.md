@@ -1775,3 +1775,122 @@ Area relative to classical best of 8, on the cells where all seven sources pass 
   density-ordered selection (`routecmp ... :128:dens+2`) all 10 routed and passed the fast checker in run26.
 - Not done: raising the default `MAX_CHANNEL_TRACKS`; an audit with density-ordered selection; electrical
   effects of long poly gates across a 16-track channel (not a DRC question).
+
+## run28: how much area is left in the choice among placements (2026-12-17, `routelab.py`, `run28_2026_12_17.sh`, CPU only)
+
+Until now a cell's candidates were ordered by a rule and the first 4 were routed. `routelab.py` routes many
+candidates per cell (the rule's first 4 plus a random draw of the rest; pool = distinct finished placements
+of the classical placer at 128 tries with at most 2 breaks more than the fewest) and keeps every result.
+New cells `out/probe4` (the six probe3 generators, 140 per set, the 40 probe3 ids of each set dropped:
+546 cells) give training labels; probe3 (240 cells) is the test; the 12 standard sets are a second test.
+
+| labels | cells | routed candidates | per cell | pass | largest / smallest routed area in a cell |
+|---|---|---|---|---|---|
+| train (probe4) | 546 | 6,545 | 12 | 0.80-1.00 by set | 1.20 |
+| test (probe3) | 240 | 5,698 | 24 | 0.77-0.99 | - |
+| standard sets | 1,247 | 14,860 | 12 | 1.00 | - |
+
+- **The rule in use (channel density first, then columns, 2 extra breaks admitted) picks badly at rank 1**:
+  its first candidate is 2.1-3.0% larger than the best of its first 4 on probe3, 0.8-3.9% on the standard
+  sets, and the best of all routed candidates is another 0.6-2.0% (probe3, 24 per cell) below the best of 4.
+- Routed tracks are not the channel density: tracks - density runs from -6 to +2 on probe4 (the router
+  also uses the space over diffusion), 0 to +3 on the small standard cells. Width is not fixed by the column
+  count either: for one cell and one column count it varies by a few percent with the routing.
+- Full tables: `bench/results/run28_2026_12_17/` (`test.txt`, `train.txt`, `std.txt`; the records gzipped).
+
+## run29: predicting routed area from the placement; the gap to hand-made cells; rewrites of the netlist (2026-12-17)
+
+Trained on / tested on, for A and B: probe4 labels (546 cells, 10-16 inputs and 3-4 stages) / probe3 (240
+unseen cells, same generators) and the 12 standard sets (1,247 cells, smaller: a size range the predictors
+never trained on). One seed. Metric: route the candidates in predictor order until one passes; area of that
+layout / the smallest of all routed candidates of the cell ("oracle").
+
+### A. Rules and feature models (`ranklab.py`, numpy / torch on CPU, `bench/results/run29_2026_12_17/ranklab_feat.txt`)
+
+| predictor | probe3: first pick / oracle | best of first 4 / oracle | standard sets: first pick | best of first 4 |
+|---|---|---|---|---|
+| random order | 1.120 | 1.049 | 1.096 | 1.023 |
+| density, then columns (the rule in use) | 1.040 | 1.014 | 1.029 | 1.010 |
+| columns, then density | 1.018 | 1.0025 | 1.015 | 1.0024 |
+| ridge on 28 hand features | 1.015 | 1.0017 | 1.017 | 1.0041 |
+| MLP ensemble on the same features | 1.017 | 1.0020 | 1.014 | 1.0022 |
+
+- **Fewest columns first is the better simple rule**: 1.8% over the oracle against 4.0% for density first.
+  An extra break costs more width than a lower density saves in height. Density first routes slightly more
+  often at rank 1 on the largest cells (1.02 routes to the first pass against 1.05).
+- **Learned feature models do not beat that rule** (1.5-1.7% against 1.8% / 1.5%). The first pick is the
+  oracle on about half of the cells for every predictor except random and density-first.
+- Not done: `routecmp` / `gtexport` still order by density first (`dens+S`); switching the default.
+
+### B. A language model as the predictor (`arealm.py`, `run29_lm_2026_12_17.sh`, Qwen2.5-0.5B, 6 epochs, 13 min each on the 3090)
+
+The model reads a placement as text and writes `T/WW`: routed tracks and a width index (or `x` if it does
+not route). Scores use token probabilities (expected tracks, expected width), not samples. Two inputs:
+`raw` (the columns only) and `prof` (the columns plus one computed line: the channel density at every
+column, and max density, columns, breaks).
+
+| | tracks exact, probe3 (by set) | tracks exact, standard sets (by set) | width index abs error, probe3 | standard sets |
+|---|---|---|---|---|
+| LM raw | 0.29-0.39 | 0.02-0.46 (0.02-0.06 on 6 of 12 sets) | 1.9-3.8 | 6.6-16.9 |
+| LM + density line | 0.44-0.60 | 0.37-0.58 | 1.8-3.2 | 4.3-21.7 |
+| channel density taken as the tracks | 0.09-0.44 | 0.38-0.58 | - | - |
+| constant width index (set median) | - | - | 1.6-2.9 | 2.5-5.5 |
+
+- **Raw input: the model learns the size prior, not the placement.** In range it is right on a third of
+  the candidates; on smaller cells it is wrong almost always (tracks exact 2-6% on six sets), because it
+  predicts the track counts of the cell sizes it trained on.
+- **One computed line fixes the transfer**: with the density profile in the input, tracks exact is 37-58%
+  on the smaller cells (level with density itself) and 44-60% in range (above density on every probe3 set:
+  it learned a correction to the count). Same model, same labels, same training time.
+- **Width is not learned in either format**: no better than a constant in range, worse out of range.
+- **As a selector neither beats columns-first**: first pick / oracle on probe3 1.020 (raw) and 1.019 (+
+  density line) against 1.018 for the rule and 1.015 for ridge; standard sets 1.017 / 1.015 / 1.015 / 1.017.
+  What is left after the column count looks like routing variation the placement text does not show.
+- Unmeasured: other seeds; a larger model; the fail prediction as a pre-filter (mean P(fail) on failed
+  candidates 0.02-0.47 against 0.00-0.14 on routed ones with the density line).
+
+### C. The gap to hand-made cells at equal transistor sizes (`handgap.py`, `run29_handgap_2026_12_17.sh`)
+
+Generated cells scale transistor width with stack depth; sky130_fd_sc_hd `_1` cells use nmos 0.65 / pmos
+1.0 um. 1,126 standard-set cells were re-routed with every transistor at those sizes (their 4 fewest-column
+placements, smallest passing layout; all 1,126 pass the fast checker; no KLayout / Magic / Netgen run at
+these sizes). Reference: the hd `_1` nand / nor / a..oi / o..ai cells with the same number of transistors
+per side, sizes from the PDK LEF. Same transistor count and sizes, not the same function.
+
+| transistors per side | hd cells | ours | width / hd | height / hd | tracks | area / hd |
+|---|---|---|---|---|---|---|
+| 4 | 8 | 2 | 1.17 | 1.19 | 1.5 | 1.39 |
+| 5 | 10 | 5 | 1.18 | 1.20 | 1.6 | 1.41 |
+| 6 | 1 | 19 | 1.12 | 1.27 | 2.2 | 1.42 |
+
+- **About 40% more area at equal sizes**: 12-18% in width (about one site per cell) and 19-27% in height
+  (1.5-2.2 channel tracks at 0.34 um; hd cells have no dedicated channel and route over the diffusion).
+  Only 26 of our cells have 4-6 transistors per side; above 6 there is no hd cell of this kind to compare
+  with (`unit_by_devices.txt` extrapolates hd width as n + 1.5 sites, in brackets, not a measurement).
+- As generated the same cells are 5.85 um tall on average: 2.72 um is the hd height, 0.92 um is channel
+  (2.7 tracks) and 2.2 um is the stack-scaled sizing, a design choice and not layout waste. This replaces
+  the "tens of percent in the template and router" wording used after run26.
+- Among 12 routed candidates the fewest-track one has 1.97 tracks against 2.71 for the smallest-area one, at
+  4.2% more area: height can be bought with width, not for free.
+
+### D. Does the placement model read the circuit or its spelling? (`invprobe.py`, `run29_inv_2026_12_17.sh`)
+
+`step05big` (state v3), greedy, on the 240 probe3 cells and on 12 rewrites of each that leave the circuit
+unchanged (4 per family); 238 cells finish as generated. Columns of the finished placement:
+
+| rewrite | same columns as the original | mean columns (original 53.45) | better / worse than the original | best of original + 4 rewrites |
+|---|---|---|---|---|
+| nets and inputs renamed (the training augmentation) | 0.18 | 53.68 | 355 / 421 | 50.39 |
+| device lines shuffled | 0.98 | 53.49 | 3 / 17 | 53.39 |
+| drain and source swapped on half the devices | 0.95 | 53.47 | 15 / 33 | 53.32 |
+| for scale: 8 sampled tries (T = 0.7) on the original | - | - | - | 50.07 |
+
+- **The order of the lines does not matter, the names do.** The step state is computed by the environment,
+  so the order and orientation in which the netlist lists devices barely reach the model (95-98% the same).
+  Renaming changes the greedy placement on 82% of the cells, by 2.7 columns (sd), in both directions equally.
+- **A new spelling acts like a new sample**: the best of 5 greedy spellings (50.39 columns) is close to the
+  best of 8 sampled tries (50.07). Training with 90% renamed cells made the mean invariant, not the answer:
+  the model's choice among near-equal options is decided by token identity (and by the order names induce
+  in the state lines), which is the same reading as run26: it has no reliable ranking of the options.
+- Unmeasured: which part of the renaming (input letters, net numbers, the order of nets in the state lines)
+  carries the effect; the hybrid's picker under the same rewrites.

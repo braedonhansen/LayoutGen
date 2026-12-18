@@ -1,0 +1,6 @@
+i10d20 cells 100 dropped (in probe3) 40
+i12d24 cells 100 dropped (in probe3) 40
+i14d28 cells 100 dropped (in probe3) 40
+i16d32 cells 100 dropped (in probe3) 40
+stage3 cells 100 dropped (in probe3) 40
+stage4 cells 46 dropped (in probe3) 40

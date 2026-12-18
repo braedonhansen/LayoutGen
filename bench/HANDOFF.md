@@ -50,9 +50,16 @@ not in this repo.
   PC only and are not worth moving.
 - **Reading of run26: placement is saturated.** No learned variant beats a randomised greedy rule with
   selection on columns or area at any size measured; the model only saves tries, and tries are cheap. The
-  measured headroom is elsewhere: hand-made sky130_fd_sc_hd cells are 15% narrower than Euler and 2.72 um tall
-  against 3.1-5.1 um (`bench/human_v0.md`), a gap of tens of percent in area that belongs to the template
-  and the router, against the 1-3% placement is fought over. See "Next steps".
+  measured headroom is elsewhere: at equal transistor sizes the layouts are about 40% larger than hand-made
+  sky130_fd_sc_hd cells (run29 C: 12-18% width, 19-27% height, 26 cells with a reference), which belongs to
+  the template and the router, against the 1-3% placement is fought over. See "Next steps".
+- **Framing since 2026-12-17: a side project exploring EDA, not a release.** Findings are recorded as
+  exploration; the thread worth showing is capability failed -> what the model saw -> data change -> result.
+- **run28 / run29** (`bench/llm_runs.md`): candidates of one cell differ by 20% in routed area; fewest columns
+  first beats the density-first order in use (first pick 1.8% over the best candidate against 4.0%) and
+  feature models and a fine-tuned LM only match it; the LM reads routed tracks from a placement only when a
+  computed density line is in its input (2-6% exact on unseen sizes without, 37-58% with); the placement
+  model is invariant to device order but its greedy answer changes with net names on 82% of cells.
 - **Release candidate: `step05v3s_e2`** (state v3, 2 epochs; second seed `step05v3s_e2_s2`). It replaces
   step05v2s: level at best-of-32, better at best-of-8 on the far sets, stage probes with selection measured
   (0.995 / 1.014 on 2 / 3 stages). Both seeds agree to 0.006 at best-of-32 on every set with 75 cells or more.
