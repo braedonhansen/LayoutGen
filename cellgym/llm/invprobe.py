@@ -6,6 +6,7 @@
             s1..sN  device lines in a random order
             d1..dN  drain and source swapped on a random half of the devices
             l1..lN / n1..nN  only the inputs / only the internal nets renamed (--kinds)
+            m1..mN / o1..oN  n / p nets renamed keeping their sort order / the cell's own names permuted
   report  from one infer/hybrid output file over those copies (greedy, one placement per cell and copy):
           per rewrite family, how often the placement has the same number of columns as v0's, the mean
           columns, the spread over copies, and the best over the copies of a family (rewrites as a
@@ -27,7 +28,26 @@ from statistics import mean, pstdev
 from cellgym.llm import fmt as F
 
 
+def net_map(nl, kind, rng):
+    """m: new numbers for the n / p nets that keep their (string) sort order, so the state lines list the
+    same nets in the same places under other tokens.  o: the cell's own names permuted among its nets, so
+    the tokens are the same set and only which net carries which name (and the order) changes."""
+    nets = sorted({t for d in nl["devices"] for t in (d["drain"], d["source"]) if F._NET_WORD.fullmatch(t)})
+    nm = {}
+    for fam in "np":
+        own = [x for x in nets if x[0] == fam]
+        if kind == "m":
+            new = sorted(f"{fam}{k}" for k in rng.sample(range(1, F.NET_MAX + 1), len(own)))
+        else:
+            new = own[:]
+            rng.shuffle(new)
+        nm.update(zip(own, new))
+    return nm
+
+
 def variant(nl, kind, rng):
+    if kind in "mo":
+        return F.renamed_netlist(nl, {}, net_map(nl, kind, rng))
     if kind in "rln":
         L, N = F.rename_map(nl, rng)
         return F.renamed_netlist(nl, L if kind != "n" else {}, N if kind != "l" else {})
@@ -79,9 +99,10 @@ def cmd_report(a):
     sets = sorted({s for s, _ in g})
     cells = sorted({c for s, c in g if s == "v0"})
     src = json.loads((a.dir / "v0" / "index.json").read_text())
-    kinds = [k for k in "rlnsd" if any(s[0] == k and s != "v0" for s in sets)]
+    kinds = [k for k in "rlnmosd" if any(s[0] == k and s != "v0" for s in sets)]
     fam = {k: [s for s in sets if s[0] == k and s != "v0"] for k in kinds}
-    label = {"r": "renamed", "l": "inputs renamed only", "n": "internal nets renamed only", "s": "device lines shuffled",
+    label = {"r": "renamed", "l": "inputs renamed only", "n": "internal nets renamed only", "m": "nets renamed, sort order kept",
+             "o": "the same net names permuted", "s": "device lines shuffled",
              "d": "drain/source swapped"}
     samp = best_cols(a.sampled)[0] if a.sampled else {}
     groups = sorted({src[c]["src"] for c in cells})

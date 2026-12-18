@@ -1881,6 +1881,32 @@ below separates them).
 - Fail prediction: mean P(fail) 0.53-0.59 on failed candidates of the two largest sets against 0.08 on
   routed ones (raw).
 
+**Arm b: three times the labels, no small cells** (`run29_lmb_2026_12_17.sh`; 21,428 probe4 candidates,
+same tests as arm c). Tracks exact, by set:
+
+| trained on | input | probe3 (in range) | standard-set half (smaller cells) |
+|---|---|---|---|
+| a: 6,545 probe4 | raw | 0.29-0.39 | 0.02-0.46 (full standard sets) |
+| a | + density line | 0.44-0.60 | 0.37-0.58 (full standard sets) |
+| b: 21,428 probe4 | raw | 0.48-0.56 | 0.01-0.51 (under 0.30 on 9 of 12 sets) |
+| b | + density line | 0.46-0.60 | 0.19-0.67 (under density itself on 9 of 12) |
+| c: 6,545 probe4 + 7,432 small | raw | 0.50-0.58 | 0.53-0.65 |
+| c | + density line | 0.43-0.61 | 0.50-0.63 |
+| channel density taken as the tracks | - | 0.09-0.44 | 0.41-0.62 |
+
+- **In range, labels and the computed line are interchangeable**: the raw model with three times the labels
+  (0.48-0.56) reaches what the density line gave with a third of them (0.44-0.60). Arm c gets the
+  same from 7,432 small-cell labels instead of 14,883 more large ones, so the count alone is not what
+  matters; the line stands in for a few thousand to fourteen thousand routed labels, depending on which.
+- **Out of range, labels do not help and the line helps less than before**: raw stays wrong on small cells
+  (0.01-0.51), and the density-line model, which was level with density at 6,545 labels (0.37-0.58), is now
+  below it on 9 of 12 sets (0.19 on 10 inputs against 0.41). With more in-range data the model leans more on
+  what it learned about large cells and less on the line it is given. Only labels from the small cells fix
+  that (arm c).
+- As selectors nothing changes: probe3 1.0152 (raw) / 1.0157 (line) against 1.0181 columns-first;
+  standard-set half 1.0153 / 1.0211 against 1.0153.
+- One seed per arm; arm a was scored on the full standard sets and b, c on the held-out half.
+
 ### C. The gap to hand-made cells at equal transistor sizes (`handgap.py`, `run29_handgap_2026_12_17.sh`)
 
 Generated cells scale transistor width with stack depth; sky130_fd_sc_hd `_1` cells use nmos 0.65 / pmos
@@ -1949,6 +1975,18 @@ unchanged (4 per family); 238 cells finish as generated. Columns of the finished
   renaming everything. Input letters alone still change it on 57% of the cells. Both grow with size (same
   columns under a full rename: 0.37 on 3-stage cells of 30 columns, 0.04 at 16 inputs / 77 columns): more
   steps, more near-ties to tip.
-- Unmeasured: whether the net numbers act through their tokens or through the order they give the state
-  lines; the hybrid's picker under the same rewrites; a model trained with names assigned canonically from
-  the state.
+- **Tokens or order** (`run29_inv3_2026_12_17.sh`, `big_report3.txt`). The state lines list nets sorted by
+  name, so a rename changes both the tokens and the order. Two rewrites separate them:
+
+  | internal nets | same columns as the original | mean columns | better / worse | best of original + 4 |
+  |---|---|---|---|---|
+  | new numbers, same sort order (tokens change, order kept) | 0.23 | 53.60 | 342 / 387 | 50.79 |
+  | the cell's own names permuted (tokens kept, order and assignment change) | 0.23 | 53.59 | 355 / 382 | 50.43 |
+  | new numbers in random order (both) | 0.21 | 53.73 | 344 / 411 | 50.55 |
+
+  Either one alone is enough: the answer changes on 77% of the cells when only the digits change and on 77%
+  when only the order does. The input-letter rename also keeps the order (43% the same), so that one is a
+  pure token effect too. There is no single channel to close with a canonical order.
+- Unmeasured: the hybrid's picker under the same rewrites; a model trained with names assigned canonically
+  (order and numbers both fixed by the circuit), which would make the answer invariant by construction but
+  needs a 6-hour retrain to see whether quality moves.
